@@ -1,0 +1,2671 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Öğrenci Paneli - Eğitim Platformu</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/ogrenci.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Genel Stiller */
+        
+        /* Yorum Stilleri */
+        .course-comments {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            border-radius: 0 0 10px 10px;
+        }
+        
+        .comments-header {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .comments-header h4 {
+            margin: 0;
+            font-size: 18px;
+        }
+        
+        .comments-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        
+        .comment-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .comment-author {
+            font-weight: bold;
+            color: #6f42c1;
+        }
+        
+        .comment-date {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        .comment-content {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .loading-comments {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+        }
+        
+        .no-comments {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        .comment-form textarea {
+            resize: none;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+        }
+        
+        .comment-form button {
+            border-radius: 5px;
+        }
+        
+        .btn-comments {
+            margin-left: 10px;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-comments:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        /* Sertifika Kart Stilleri */
+        .certificates-container {
+            margin-top: 20px;
+        }
+        
+        .certificate-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background-color: #fff;
+        }
+        
+        .certificate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .certificate-header {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+        
+        .certificate-header i {
+            font-size: 24px;
+            color: #ffc107;
+            margin-right: 10px;
+        }
+        
+        .certificate-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .certificate-body {
+            padding: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .certificate-body p {
+            margin-bottom: 10px;
+            color: #555;
+        }
+        
+        .certificate-actions {
+            margin-top: auto;
+            text-align: right;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            color: #adb5bd;
+            margin-bottom: 15px;
+        }
+        
+        .empty-state p {
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+        
+        /* Sertifika Detay Stilleri */
+        .certificate-detail-container {
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .certificate-border {
+            border: 10px solid #f0f0f0;
+            padding: 20px;
+            margin-top: 20px;
+            background-color: #fff;
+            position: relative;
+        }
+        
+        .certificate-border:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 2px solid #ddd;
+            margin: 5px;
+            pointer-events: none;
+        }
+        
+        .certificate-content {
+            text-align: center;
+            padding: 30px 20px;
+        }
+        
+        .certificate-logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .certificate-title {
+            font-size: 36px;
+            color: #007bff;
+            margin-bottom: 30px;
+            font-family: 'Times New Roman', serif;
+        }
+        
+        .certificate-text {
+            font-size: 18px;
+            color: #555;
+            margin: 10px 0;
+        }
+        
+        .certificate-recipient {
+            font-size: 28px;
+            color: #333;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        
+        .certificate-course {
+            font-size: 24px;
+            color: #28a745;
+            margin: 15px 0;
+            font-weight: 600;
+        }
+        
+        .certificate-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        
+        .certificate-date, .certificate-instructor {
+            text-align: center;
+        }
+        
+        .certificate-date p:first-child, .certificate-instructor p:first-child {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        /* Ödevlerim Sayfası Stilleri */
+        .odevlerim-header {
+            background: linear-gradient(135deg, #6a11cb, #8e44ad);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.2);
+        }
+        
+        .odevlerim-header .page-title {
+            color: white;
+            margin: 0;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .odevlerim-header .page-title i {
+            margin-right: 10px;
+            font-size: 28px;
+        }
+        
+        .odev-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.15);
+            margin-bottom: 30px;
+        }
+        
+        .odev-table thead {
+            background: linear-gradient(135deg, #6a11cb, #8e44ad);
+        }
+        
+        .odev-table thead th {
+            color: white;
+            font-weight: 600;
+            padding: 15px 20px;
+            border: none;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+        
+        .odev-table tbody tr {
+            background-color: white;
+            transition: background-color 0.3s ease;
+        }
+        
+        .odev-table tbody tr:hover {
+            background-color: rgba(142, 68, 173, 0.05);
+        }
+        
+        .odev-table td {
+            padding: 15px 20px;
+            border-top: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+        
+        .ders-adi-cell {
+            font-weight: 600;
+            color: #6a11cb;
+            width: 25%;
+        }
+        
+        .aciklama-cell {
+            color: #555;
+            width: 50%;
+        }
+        
+        .islemler-cell {
+            width: 25%;
+            text-align: right;
+        }
+        
+        .btn-odev-detay {
+            background: linear-gradient(135deg, #6a11cb, #8e44ad);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-odev-detay:hover {
+            background: linear-gradient(135deg, #8e44ad, #6a11cb);
+            box-shadow: 0 4px 10px rgba(106, 17, 203, 0.3);
+        }
+        
+        .btn-odev-detay i {
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">Eğitim Platformu - Öğrenci Paneli</div>
+        <nav class="nav">
+            <span class="welcome-message" th:text="'Hoşgeldiniz, ' + ${user.ad} + ' ' + ${user.soyad}"></span>
+            <a th:href="@{/logout}" class="logout-btn">Çıkış Yap</a>
+        </nav>
+    </header>
+    
+    <div class="dashboard-container">
+        <!-- Sol Menü -->
+        <div class="sidebar">
+            <div class="profile-section">
+                <div class="profile-image">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="profile-info">
+                    <h3 th:text="${user.ad + ' ' + user.soyad}">Öğrenci Adı</h3>
+                    <p class="role">Öğrenci</p>
+                </div>
+            </div>
+            
+            <ul class="menu">
+                <li class="menu-item" th:classappend="${activeTab == 'anasayfa' ? 'active' : ''}">
+                    <a th:href="@{/ogrenci}">
+                        <i class="fas fa-home"></i>
+                        <span>Ana Sayfa</span>
+                    </a>
+                </li>
+                <li class="menu-item" th:classappend="${activeTab == 'derslerim' ? 'active' : ''}">
+                    <a th:href="@{/ogrenci/derslerim}">
+                        <i class="fas fa-book-open"></i>
+                        <span>Derslerim</span>
+                    </a>
+                </li>
+                <li class="menu-item" th:classappend="${activeTab == 'sinavlarim' ? 'active' : ''}">
+                    <a th:href="@{/sinavlarim}">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Sınavlarım</span>
+                    </a>
+                </li>
+                <li class="menu-item" th:classappend="${activeTab == 'sertifikalarim' ? 'active' : ''}">
+                    <a th:href="@{/sertifikalarim}">
+                        <i class="fas fa-certificate"></i>
+                        <span>Sertifikalarım</span>
+                    </a>
+                </li>
+                <li class="menu-item" th:classappend="${activeTab == 'odevlerim' ? 'active' : ''}">
+                    <a th:href="@{/odevlerim}">
+                        <i class="fas fa-tasks"></i>
+                        <span>Ödevlerim</span>
+                    </a>
+                </li>
+                <li class="menu-item" th:classappend="${activeTab == 'profil' ? 'active' : ''}">
+                    <a href="/ogrenci/profil">
+                        <i class="fas fa-user"></i>
+                        <span>Profil</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Ana İçerik -->
+        <div class="main-content">            
+            <!-- Profil İçeriği -->
+            <div th:if="${activeTab == 'profil'}" class="content-section">
+                <h2 class="page-title"><i class="fas fa-user"></i> Profil Bilgilerim</h2>
+                
+                <div class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}"></div>
+                <div class="alert alert-danger" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+                
+                <div class="card shadow border-0 rounded-lg">
+                    <div class="card-header bg-purple text-white" style="background-color: #6f42c1;">
+                        <h4 class="m-0"><i class="fas fa-user-circle"></i> Profil Bilgilerim</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 text-center">
+                                <div class="profile-avatar mb-3">
+                                    <i class="fas fa-user-circle fa-7x" style="color: #6f42c1;"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-9">
+                                <h3 class="mb-3 border-bottom pb-2" th:text="${user.ad + ' ' + user.soyad}">Öğrenci Adı Soyadı</h3>
+                                
+                                <div class="profile-info">
+                                    <p><strong><i class="fas fa-envelope me-2" style="color: #6f42c1;"></i>E-posta:</strong> <span th:text="${user.email}">ornek@email.com</span></p>
+                                </div>
+                                
+                                <div class="profile-actions mt-4 d-flex gap-2">
+                                    <button class="btn" style="background-color: #6f42c1; color: white;" onclick="modalAc('profilGuncelleModal')">
+                                        <i class="fas fa-edit"></i> Profil Bilgilerimi Güncelle
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="modalAc('sifreGuncelleModal')">
+                                        <i class="fas fa-key"></i> Şifremi Değiştir
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Ana Sayfa İçeriği -->
+            <div th:if="${activeTab == 'anasayfa'}" class="content-section">
+                <div class="welcome-banner">
+                    <div class="banner-content">
+                        <h1>Hoş Geldiniz, <span th:text="${user.ad}">Öğrenci</span>!</h1>
+                        <p>Eğitim platformumuza hoş geldiniz. Aşağıdaki kategorilerden ilgilendiğiniz dersleri inceleyebilir ve satın alabilirsiniz.</p>
+                    </div>
+                    <div class="banner-image">
+                        <img th:src="@{/css/logo.png}" alt="Eğitim Platformu">
+                    </div>
+                </div>
+                
+                <!-- Kategoriler -->
+                <div class="categories-section">
+                    <h2 class="section-title"><i class="fas fa-th-large"></i> Kategoriler</h2>
+                    <div class="categories-grid">
+                        <div th:each="kategori : ${kategoriler}" class="category-card">
+                            <a th:href="@{'/ogrenci/kategori/' + ${kategori.kategoriId}}">
+                                <div class="category-icon">
+                                    <i class="fas fa-folder"></i>
+                                </div>
+                                <h3 th:text="${kategori.kategoriAdi}">Kategori Adı</h3>
+                                <p th:if="${kategori.aciklama != null}" th:text="${kategori.aciklama.length() > 100 ? kategori.aciklama.substring(0, 100) + '...' : kategori.aciklama}">Kategori açıklaması</p>
+                                <p th:unless="${kategori.aciklama != null}">Bu kategori için açıklama bulunmamaktadır.</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Seçilen Kategori Dersleri -->
+                <div th:if="${kategori != null}" class="courses-section">
+                    <h2 class="section-title"><i class="fas fa-book"></i> <span th:text="${kategori.kategoriAdi}">Kategori</span> Dersleri</h2>
+                    <div class="courses-grid">
+                        <div th:each="ders : ${dersler}" class="course-card">
+                            <div class="course-image">
+                                <i class="fas fa-book-reader"></i>
+                            </div>
+                            <div class="course-content">
+                                <h3 th:text="${ders.dersAdi}">Ders Adı</h3>
+                                <p class="course-instructor">Eğitmen: <span th:text="${ders.user.ad + ' ' + ders.user.soyad}">Eğitmen Adı</span></p>
+                                <div class="course-actions">
+                                    <button th:unless="${#lists.contains(satinAlinanDersler.![dersId], ders.dersId)}" class="btn-purchase" th:data-ders-id="${ders.dersId}" th:data-ders-adi="${ders.dersAdi}" th:data-egitmen="${ders.user.ad + ' ' + ders.user.soyad}" onclick="satinAlModalAc(this)">
+                                        <i class="fas fa-shopping-cart"></i> Satın Al
+                                    </button>
+                                    <span th:if="${#lists.contains(satinAlinanDersler.![dersId], ders.dersId)}" class="purchased-label">
+                                        <i class="fas fa-check-circle"></i> Satın Alındı
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Ana sayfada sadece kategoriler görüntülenecek -->
+            </div>
+            
+            <!-- Derslerim İçeriği -->
+            <div th:if="${activeTab == 'derslerim'}" class="content-section">
+                <h2 class="page-title"><i class="fas fa-book-open"></i> Derslerim</h2>
+                
+                <div th:if="${satinAlinanDersler.isEmpty()}" class="empty-state">
+                    <i class="fas fa-book"></i>
+                    <p>Henüz satın aldığınız ders bulunmamaktadır.</p>
+                    <a th:href="@{/ogrenci}" class="btn-primary">
+                        <i class="fas fa-shopping-cart"></i> Ders Satın Al
+                    </a>
+                </div>
+                
+                <div th:unless="${satinAlinanDersler.isEmpty()}" class="my-courses-grid">
+                    <div th:each="ders : ${satinAlinanDersler}" class="my-course-card">
+                        <div class="course-header">
+                            <h3 th:text="${ders.dersAdi}">Ders Adı</h3>
+                            <span class="course-category" th:text="${ders.kategori.kategoriAdi}">Kategori</span>
+                        </div>
+                        <div class="course-body">
+                            <div class="course-info">
+                                <p><i class="fas fa-user"></i> Eğitmen: <span th:text="${ders.user.ad + ' ' + ders.user.soyad}">Eğitmen Adı</span></p>
+                            </div>
+                            <div class="course-actions">
+                                <div class="d-flex flex-column gap-2">
+                                    <button class="btn-view-course" th:data-ders-id="${ders.dersId}" th:data-ders-adi="${ders.dersAdi}" th:data-egitmen="${ders.user.ad + ' ' + ders.user.soyad}" th:data-kategori="${ders.kategori.kategoriAdi}" onclick="dersModulleriniGoster(this)">
+                                        <i class="fas fa-play-circle"></i> Derse Git
+                                    </button>
+                                    <button class="btn-comments" style="background-color: #6f42c1; color: white;" th:data-ders-id="${ders.dersId}" th:data-ders-adi="${ders.dersAdi}" onclick="yorumlariGoster(this)">
+                                        <i class="fas fa-comments"></i> Yorumlar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Yorum Bölümü -->
+                        <div class="course-comments" th:id="'yorumlar-' + ${ders.dersId}" style="display: none;">
+                            <div class="comments-header">
+                                <h4><i class="fas fa-comments" style="color: #6f42c1;"></i> Yorumlar</h4>
+                            </div>
+                            <div class="comments-list" th:id="'yorum-listesi-' + ${ders.dersId}">
+                                <!-- Yorumlar AJAX ile yüklenecek -->
+                                <div class="loading-comments">
+                                    <i class="fas fa-spinner fa-spin"></i> Yorumlar yükleniyor...
+                                </div>
+                            </div>
+                            <div class="comment-form">
+                                <textarea class="form-control" th:id="'yorum-metni-' + ${ders.dersId}" rows="2" placeholder="Yorumunuzu buraya yazın..."></textarea>
+                                <button class="btn" style="background-color: #6f42c1; color: white; margin-top: 10px;" th:data-ders-id="${ders.dersId}" onclick="yorumEkle(this)">
+                                    <i class="fas fa-paper-plane"></i> Yorum Ekle
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sınavlarım İçeriği -->
+            <div th:if="${activeTab == 'sinavlarim'}" class="content-section">
+                <h2 class="page-title"><i class="fas fa-clipboard-check"></i> Sınavlarım</h2>
+                
+                <div th:if="${sinavlar == null || sinavlar.isEmpty()}" class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <p>Henüz sınav bulunmamaktadır.</p>
+                    <a th:href="@{/derslerim}" class="btn-primary">
+                        <i class="fas fa-book-open"></i> Derslerime Git
+                    </a>
+                </div>
+                
+                <div th:unless="${sinavlar == null || sinavlar.isEmpty()}" class="exams-grid">
+                    <div th:each="sinav : ${sinavlar}" class="exam-card">
+                        <div class="exam-header">
+                            <h3 th:text="${sinav.ders_adi + ' Final Sınavı'}">Ders Adı Final Sınavı</h3>
+                        </div>
+                        <div class="exam-body">
+                            <div class="exam-actions">
+                                <button class="btn-start-exam" onclick="sinaviBaslat(this)" th:data-sinav-id="${sinav.sinav_id}">
+                                    <i class="fas fa-play-circle"></i> Sınava Başla
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sertifikalarım İçeriği -->
+            <div th:if="${activeTab == 'sertifikalarim'}" class="content-section">
+                <h2 class="page-title"><i class="fas fa-certificate"></i> Sertifikalarım</h2>
+                
+                <!-- Sertifika Detay Görüntüleme -->
+                <div th:if="${sertifikaGoruntuleme != null && sertifikaGoruntuleme == true}" class="certificate-detail-container">
+                    <div class="certificate-detail">
+                        <div class="certificate-header">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h3>Sertifika</h3>
+                                <a th:href="@{/sertifikalarim}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-arrow-left"></i> Tüm Sertifikalarım
+                                </a>
+                            </div>
+                            <div class="certificate-border">
+                                <div class="certificate-content">
+                                    <div class="certificate-logo">
+                                        <i class="fas fa-graduation-cap"></i> Eğitim Platformu
+                                    </div>
+                                    <h2 class="certificate-title">Başarı Sertifikası</h2>
+                                    <p class="certificate-text">Bu sertifika</p>
+                                    <h3 class="certificate-recipient" th:text="${sertifikaDetay.ogrenci_adi + ' ' + sertifikaDetay.ogrenci_soyadi}">Öğrenci Adı Soyadı</h3>
+                                    <p class="certificate-text">adlı öğrencinin</p>
+                                    <h3 class="certificate-course" th:text="${sertifikaDetay.ders_adi}">Ders Adı</h3>
+                                    <p class="certificate-text">dersini başarıyla tamamladığını belgelemek için verilmiştir.</p>
+                                    <div class="certificate-footer">
+                                        <div class="certificate-date">
+                                            <p>Tarih:</p>
+                                            <p th:text="${#dates.format(sertifikaDetay.tarih, 'dd.MM.yyyy')}">01.01.2023</p>
+                                        </div>
+                                        <div class="certificate-instructor">
+                                            <p>Eğitmen:</p>
+                                            <p th:text="${sertifikaDetay.egitmen_adi + ' ' + sertifikaDetay.egitmen_soyadi}">Eğitmen Adı Soyadı</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sertifika Listesi -->
+                <div th:if="${sertifikaGoruntuleme == null || sertifikaGoruntuleme == false}">
+                    <div th:if="${sertifikalar == null || sertifikalar.isEmpty()}" class="empty-state">
+                        <i class="fas fa-certificate"></i>
+                        <p>Henüz hiç sertifikanız bulunmamaktadır.</p>
+                        <p>Sertifika almak için bir dersi tamamlayıp sınavdan 90 veya üzeri puan almalısınız.</p>
+                    </div>
+                    
+                    <div th:if="${sertifikalar != null && !sertifikalar.isEmpty()}" class="certificates-container">
+                        <div class="row">
+                            <div th:each="sertifika : ${sertifikalar}" class="col-md-6 col-lg-4 mb-4">
+                                <div class="certificate-card">
+                                    <div class="certificate-header">
+                                        <i class="fas fa-certificate"></i>
+                                        <h3 th:text="${sertifika.ders_adi}">Ders Adı</h3>
+                                    </div>
+                                    <div class="certificate-body">
+                                        <p><strong>Eğitmen:</strong> <span th:text="${sertifika.egitmen_adi + ' ' + sertifika.egitmen_soyadi}">Eğitmen Adı</span></p>
+                                        <p><strong>Tarih:</strong> <span th:text="${#dates.format(sertifika.verilis_tarihi, 'dd.MM.yyyy')}">01.01.2023</span></p>
+                                        <div class="certificate-actions">
+                                            <a th:href="@{'/sertifika/' + ${sertifika.sertifika_id}}" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-eye"></i> Görüntüle
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Ödevlerim İçeriği -->
+            <div th:if="${activeTab == 'odevlerim'}" class="content-section">
+                <div class="odevlerim-header">
+                    <h2 class="page-title"><i class="fas fa-tasks"></i> Ödevlerim</h2>
+                </div>
+                
+                <div th:if="${odevler == null || odevler.isEmpty()}" class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <p>Henüz ödeviniz bulunmamaktadır.</p>
+                    <a th:href="@{/derslerim}" class="btn-primary">
+                        <i class="fas fa-book-open"></i> Derslerime Git
+                    </a>
+                </div>
+                
+                <div th:unless="${odevler == null || odevler.isEmpty()}" class="assignments-container">
+                    <div class="table-responsive">
+                        <table class="table table-hover odev-table">
+                            <thead>
+                                <tr>
+                                    <th>Ders Adı</th>
+                                    <th>Açıklama</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="odev : ${odevler}">
+                                    <td th:text="${odev.dersAdi}" class="ders-adi-cell">Ders Adı</td>
+                                    <td th:text="${odev.aciklama}" class="aciklama-cell">Ödev açıklaması burada yer alacak</td>
+                                    <td class="islemler-cell">
+                                        <button class="btn-odev-detay" th:data-odev-id="${odev.odevId}" onclick="odevYukleModalAc(this.getAttribute('data-odev-id'))" style="background: linear-gradient(135deg, #6a11cb, #8e44ad); border: none;">
+                                            <i class="fas fa-upload"></i> Ödev Yükle
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Teslim Edilen Ödevler -->
+                <div class="mt-5">
+                    <div class="odevlerim-header">
+                        <h2 class="page-title"><i class="fas fa-check-circle"></i> Teslim Edilen Ödevler</h2>
+                    </div>
+                    
+                    <div th:if="${teslimEdilenOdevler == null || teslimEdilenOdevler.isEmpty()}" class="empty-state">
+                        <i class="fas fa-clipboard-check"></i>
+                        <p>Henüz teslim ettiğiniz ödev bulunmamaktadır.</p>
+                    </div>
+                    
+                    <div th:unless="${teslimEdilenOdevler == null || teslimEdilenOdevler.isEmpty()}" class="assignments-container">
+                        <div class="table-responsive">
+                            <table class="table table-hover odev-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ders Adı</th>
+                                        <th>Açıklama</th>
+                                        <th>Dosya</th>
+                                        <th>Teslim Tarihi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="teslim : ${teslimEdilenOdevler}">
+                                        <td th:text="${teslim.dersAdi}" class="ders-adi-cell">Ders Adı</td>
+                                        <td th:text="${teslim.aciklama}" class="aciklama-cell">Ödev açıklaması</td>
+                                        <td>
+                                            <a th:if="${teslim.dosyaUrl != null}" th:href="${teslim.dosyaUrl}" target="_blank" class="btn-download">
+                                                <i class="fas fa-file"></i> <span th:text="${teslim.dosyaUrl}">dosya_url</span>
+                                            </a>
+                                            <span th:unless="${teslim.dosyaUrl != null}" class="text-muted">Dosya yok</span>
+                                        </td>
+                                        <td th:text="${#dates.format(teslim.teslimTarihi, 'dd/MM/yyyy HH:mm')}" class="tarih-cell">01/01/2023</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Video Soru Modal kaldırıldı -->
+    
+    <!-- Profil Güncelleme Modal -->
+    <div id="profilGuncelleModal" class="modal fade" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-edit"></i> Profil Bilgilerimi Güncelle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <form th:action="@{/ogrenci/profil-guncelle}" method="post">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="guncelleAd" class="form-label">Ad:</label>
+                            <input type="text" id="guncelleAd" name="ad" class="form-control" th:value="${user.ad}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="guncelleSoyad" class="form-label">Soyad:</label>
+                            <input type="text" id="guncelleSoyad" name="soyad" class="form-control" th:value="${user.soyad}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="guncelleEmail" class="form-label">E-posta:</label>
+                            <input type="email" id="guncelleEmail" name="email" class="form-control" th:value="${user.email}" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Şifre Güncelleme Modal -->
+    <div id="sifreGuncelleModal" class="modal fade" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-key"></i> Şifremi Değiştir</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <form th:action="@{/ogrenci/sifre-guncelle}" method="post">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="mevcutSifre" class="form-label">Mevcut Şifre:</label>
+                            <input type="password" id="mevcutSifre" name="mevcutSifre" class="form-control" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="yeniSifre" class="form-label">Yeni Şifre:</label>
+                            <input type="password" id="yeniSifre" name="yeniSifre" class="form-control" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="yeniSifreTekrar" class="form-label">Yeni Şifre (Tekrar):</label>
+                            <input type="password" id="yeniSifreTekrar" name="yeniSifreTekrar" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Satın Alma Modal -->
+    <div class="modal fade" id="satinAlModal" tabindex="-1" aria-labelledby="satinAlModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="satinAlModalLabel">Ders Satın Al</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="payment-details">
+                        <h3 id="modalDersAdi">Ders Adı</h3>
+                        <p>Eğitmen: <span id="modalEgitmen">Eğitmen Adı</span></p>
+                        <p class="price">Fiyat: <span>300 TL</span></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary" id="btnSatinAlOnayla">Satın Al</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Ders Modülleri Modal -->
+    <div class="modal fade" id="dersModulModal" tabindex="-1" aria-labelledby="dersModulModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" style="max-width: 80%; min-height: 70vh;">
+            <div class="modal-content" style="min-height: 70vh;">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="dersModulModalLabel">Ders Modülleri</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="course-info mb-4">
+                        <h3 id="modulDersAdi">Ders Adı</h3>
+                        <div class="d-flex justify-content-between">
+                            <p><i class="fas fa-user"></i> Eğitmen: <span id="modulEgitmen">Eğitmen Adı</span></p>
+                            <p><i class="fas fa-folder"></i> Kategori: <span id="modulKategori">Kategori</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <!-- Modül Listesi -->
+                        <div class="col-md-4">
+                            <div class="list-group" id="modulListesi" style="height: 55vh; overflow-y: auto;">
+                                <!-- Modüller AJAX ile yüklenecek -->
+                                <div class="text-center p-3" id="modulYukleniyor">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Yükleniyor...</span>
+                                    </div>
+                                    <p class="mt-2">Modüller yükleniyor...</p>
+                                </div>
+                                <div class="alert alert-info d-none" id="modulBosUyari">
+                                    <i class="fas fa-info-circle"></i> Bu ders için henüz modül bulunmamaktadır.
+                                </div>
+                                <div class="accordion" id="modullerAccordion">
+                                    <!-- Modüller ve videolar burada listelenecek -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- İçerik Görüntüleyici -->
+                        <div class="col-md-8">
+                            <div id="icerikGoruntuleyici" style="height: 55vh;">
+                                <div id="icerikBekleme" class="text-center p-5" style="height: 100%;">
+                                    <div style="padding-top: 10vh;">
+                                        <i class="fas fa-play-circle fa-4x mb-3 text-muted"></i>
+                                        <h4>Lütfen izlemek istediğiniz modülü seçin</h4>
+                                        <p class="text-muted">Sol taraftaki modül listesinden bir modül seçerek içeriği görüntüleyebilirsiniz.</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Video Konteyneri -->
+                                <div id="videoContainer" class="d-none">
+                                    <div class="row mb-4">
+                                        <div class="col-12">
+                                            <div class="embed-responsive embed-responsive-16by9" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;">
+                                                <iframe id="videoFrame" class="embed-responsive-item" src="" allowfullscreen data-video-id="" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; min-height: 400px;"></iframe>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Video Sorusu -->
+                                    <div class="row mb-3" id="videoSoruBolumu">
+                                        <div class="col-12">
+                                            <div class="card">
+                                                <div class="card-header bg-primary text-white">
+                                                    <h5 class="mb-0"><i class="fas fa-question-circle me-2"></i> Video Sorusu</h5>
+                                                </div>
+                                                <div class="card-body">
+                                                    <p id="soruMetni" class="lead">Soru yükleniyor...</p>
+                                                    
+                                                    <div class="form-check mb-2">
+                                                        <input class="form-check-input" type="radio" name="videoCevap" id="videoCevapA" value="A">
+                                                        <label class="form-check-label" for="videoCevapA" id="labelVideoCevapA">Yükleniyor...</label>
+                                                    </div>
+                                                    <div class="form-check mb-2">
+                                                        <input class="form-check-input" type="radio" name="videoCevap" id="videoCevapB" value="B">
+                                                        <label class="form-check-label" for="videoCevapB" id="labelVideoCevapB">Yükleniyor...</label>
+                                                    </div>
+                                                    <div class="form-check mb-2">
+                                                        <input class="form-check-input" type="radio" name="videoCevap" id="videoCevapC" value="C">
+                                                        <label class="form-check-label" for="videoCevapC" id="labelVideoCevapC">Yükleniyor...</label>
+                                                    </div>
+                                                    <div class="form-check mb-3">
+                                                        <input class="form-check-input" type="radio" name="videoCevap" id="videoCevapD" value="D">
+                                                        <label class="form-check-label" for="videoCevapD" id="labelVideoCevapD">Yükleniyor...</label>
+                                                    </div>
+                                                    
+                                                    <div id="videoCevapSonuc" class="alert d-none"></div>
+                                                    
+                                                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                                        <button id="btnVideoCevapGonder" class="btn btn-primary" onclick="videoCevapGonder()">
+                                                            <i class="fas fa-paper-plane me-2"></i> Cevabı Gönder
+                                                        </button>
+                                                        <button id="btnVideoTamamlandi" class="btn btn-primary" onclick="videoTamamlandi()" disabled>
+                                                            <i class="fas fa-check-circle me-2"></i> Videoyu Tamamladım
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Test Soruları Konteyneri -->
+                                <div id="testContainer" class="d-none">
+                                    <div class="row mb-3">
+                                        <div class="col-12">
+                                            <div class="card">
+                                                <div class="card-header bg-info text-white">
+                                                    <h5 class="mb-0"><i class="fas fa-clipboard-check me-2"></i> <span id="testBaslik">Test Soruları</span></h5>
+                                                </div>
+                                                <div class="card-body">
+                                                    <div id="testSorular">
+                                                        <!-- Test soruları buraya dinamik olarak eklenecek -->
+                                                        <div class="text-center py-4">
+                                                            <div class="spinner-border text-primary" role="status">
+                                                                <span class="visually-hidden">Yükleniyor...</span>
+                                                            </div>
+                                                            <p class="mt-2">Test soruları yükleniyor...</p>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div id="testSonuc" class="alert mt-3 d-none"></div>
+                                                    
+                                                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                                                        <button id="btnTestCevapGonder" class="btn btn-primary" onclick="testCevapGonder()">
+                                                            <i class="fas fa-paper-plane me-2"></i> Cevapları Gönder
+                                                        </button>
+                                                        <button id="btnTestTamamlandi" class="btn btn-outline-success" onclick="testTamamlandi()" disabled>
+                                                            <i class="fas fa-check-circle me-2"></i> Testi Tamamla
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sınav Modal -->
+    <div class="modal fade" id="sinavModal" tabindex="-1" aria-labelledby="sinavModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" style="max-width: 80%; min-height: 70vh;">
+            <div class="modal-content" style="min-height: 70vh;">
+                <div class="modal-header" style="background: linear-gradient(135deg, #8e44ad, #6c35a7); color: white;">
+                    <h5 class="modal-title" id="sinavModalLabel">Final Sınavı</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat" style="color: white;"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="sinavYukleniyor" class="text-center p-5">
+                        <div class="spinner-border text-purple" role="status" style="color: #8e44ad;">
+                            <span class="visually-hidden">Yükleniyor...</span>
+                        </div>
+                        <p class="mt-3">Sınav soruları yükleniyor...</p>
+                    </div>
+                    
+                    <div id="sinavSorulari" class="d-none">
+                        <!-- Sorular burada listelenecek -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Ödev Ekleme Modal -->
+    <div class="modal fade" id="odevEkleModal" tabindex="-1" aria-labelledby="odevEkleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #6a11cb, #8e44ad); color: white;">
+                    <h5 class="modal-title" id="odevEkleModalLabel">Ödev Yükle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat" style="background-color: white;"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="odevTeslimForm" method="post" enctype="multipart/form-data">
+                        <input type="hidden" id="odevIdInput" name="odevId" value="">
+                        <div class="mb-3">
+                            <label for="odevDosya" class="form-label">Ödev Dosyası</label>
+                            <input type="file" class="form-control" id="odevDosya" name="odevDosya" required>
+                            <div class="form-text">Ödevinizi PDF, Word veya ZIP formatında yükleyebilirsiniz.</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="button" class="btn btn-primary" id="odevGonderBtn" style="background: linear-gradient(135deg, #6a11cb, #8e44ad); border: none;">
+                        <i class="fas fa-paper-plane"></i> Ödevi Gönder
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Ödev modalını açma fonksiyonu
+        function odevYukleModalAc(odevId) {
+            console.log('Ödev yükleme modalı açılıyor. Ödev ID:', odevId);
+            // Ödev ID'sini gizli input alanına yerleştir
+            $('#odevIdInput').val(odevId);
+            // Modalı aç
+            $('#odevEkleModal').modal('show');
+        }
+        
+        // Ödev gönderme işlemi
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('odevGonderBtn').addEventListener('click', function() {
+                var formData = new FormData(document.getElementById('odevTeslimForm'));
+                var odevDosya = document.getElementById('odevDosya').files[0];
+                var odevId = document.getElementById('odevIdInput').value;
+                
+                if (!odevDosya) {
+                    alert('Lütfen bir dosya seçin!');
+                    return;
+                }
+                
+                if (!odevId) {
+                    alert('Ödev ID bulunamadı!');
+                    return;
+                }
+                
+                // Dosya boyutu kontrolü (10MB)
+                if (odevDosya.size > 10 * 1024 * 1024) {
+                    alert('Dosya boyutu 10MB\'dan küçük olmalıdır!');
+                    return;
+                }
+                
+                // FormData nesnesini temizle ve yeniden oluştur
+                var formData = new FormData();
+                
+                // Dosyayı ekle
+                formData.append('odevDosya', odevDosya);
+                
+                // Ödev ID'sini ekle (string olarak gönder, server tarafında parse edilecek)
+                formData.append('odevId', odevId);
+                
+                console.log('FormData içeriği:');
+                for (var pair of formData.entries()) {
+                    console.log(pair[0] + ': ' + (pair[0] === 'odevDosya' ? pair[1].name : pair[1]));
+                }
+                
+                // Debug için ödev ID'sini kontrol et
+                console.log('Odev ID tipi:', typeof parseInt(odevId));
+                console.log('Odev ID değeri:', parseInt(odevId));
+                
+                console.log('Gönderilen ödev ID:', formData.get('odevId'));
+                console.log('Gönderilen dosya adı:', odevDosya.name);
+                
+                // AJAX isteği gönder
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', '/ogrenci/odev-yukle', true);
+                
+                // CSRF token ekle (Spring Security için)
+                var csrfToken = document.querySelector('meta[name="_csrf"]');
+                var csrfHeader = document.querySelector('meta[name="_csrf_header"]');
+                
+                if (csrfToken && csrfHeader) {
+                    xhr.setRequestHeader(csrfHeader.content, csrfToken.content);
+                }
+                
+                // Progress event handler
+                xhr.upload.onprogress = function(e) {
+                    if (e.lengthComputable) {
+                        var percentComplete = (e.loaded / e.total) * 100;
+                        console.log('Yükleme ilerlemesi: ' + percentComplete + '%');
+                    }
+                };
+                
+                xhr.onload = function() {
+                    console.log('XHR Status:', xhr.status);
+                    console.log('XHR Response:', xhr.responseText);
+                    
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        try {
+                            var response = JSON.parse(xhr.responseText);
+                            if (response.success) {
+                                alert('Ödev başarıyla yüklendi!');
+                                // Modalı kapat
+                                $('#odevEkleModal').modal('hide');
+                                // Sayfayı yenile
+                                setTimeout(function() {
+                                    window.location.reload();
+                                }, 1000);
+                            } else {
+                                alert('Hata: ' + response.message);
+                            }
+                        } catch (e) {
+                            console.error('JSON parse error:', e);
+                            console.error('Response text:', xhr.responseText);
+                            alert('Yanıt işlenirken bir hata oluştu!');
+                        }
+                    } else {
+                        console.error('Server error:', xhr.status, xhr.statusText);
+                        console.error('Response:', xhr.responseText);
+                        alert('Bir hata oluştu! Lütfen tekrar deneyin. (Status: ' + xhr.status + ')');
+                    }
+                };
+                
+                xhr.onerror = function() {
+                    console.error('XHR Error!');
+                    alert('Bağlantı hatası! Sunucuya erişilemedi.');
+                };
+                
+                xhr.send(formData);
+            });
+        });
+    </script>
+    
+    <!-- jQuery ve Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Modal açma fonksiyonu
+        function modalAc(modalId) {
+            var myModal = new bootstrap.Modal(document.getElementById(modalId));
+            myModal.show();
+        }
+    </script>
+    
+    <!-- Satın Alma, Ders Modülleri ve Yorumlar JavaScript -->
+    <script>
+        // Global değişkenler
+        let seciliDersId = null;
+        let seciliModulId = null;
+        
+        // Sayfa yüklenince modül kilitlerini güncelle
+        $(document).ready(function() {
+            // Modül kilitlerini güncelle
+            updateModulKilitleri();
+        });
+        
+        // Modal penceresini açan fonksiyon
+        function satinAlModalAc(button) {
+            // Butondan ders bilgilerini al
+            seciliDersId = $(button).attr('data-ders-id');
+            const dersAdi = $(button).attr('data-ders-adi');
+            const egitmen = $(button).attr('data-egitmen');
+            
+            // Modal içeriğini güncelle
+            $('#modalDersAdi').text(dersAdi);
+            $('#modalEgitmen').text(egitmen);
+            
+            // Modalı aç
+            var satinAlModal = new bootstrap.Modal(document.getElementById('satinAlModal'));
+            satinAlModal.show();
+        }
+        
+        // Ders modüllerini gösteren modalı açan fonksiyon
+        function dersModulleriniGoster(button) {
+            // Ders bilgilerini al
+            const dersId = $(button).data('ders-id');
+            const dersAdi = $(button).data('ders-adi');
+            const egitmen = $(button).data('egitmen');
+            const kategori = $(button).data('kategori');
+            
+            // Modal başlığını güncelle
+            $('#dersModulModalLabel').text(dersAdi + ' - Modüller');
+            
+            // Modül listesini temizle ve yükleniyor göster
+            $('#modullerAccordion').empty();
+            $('#modulYukleniyor').removeClass('d-none');
+            $('#modulBosUyari').addClass('d-none');
+            
+            // Video içeriğini sıfırla
+            $('#icerikBekleme').removeClass('d-none');
+            $('#videoContainer').addClass('d-none');
+            $('#videoFrame').attr('src', '');
+            
+            // Modalı aç
+            $('#dersModulModal').modal('show');
+            
+            // Modülleri getir
+            $.ajax({
+                url: '/ogrenci/ders/' + dersId + '/moduller',
+                type: 'GET',
+                success: function(response) {
+                    $('#modulYukleniyor').addClass('d-none');
+                    
+                    if (response.success) {
+                        const moduller = response.moduller;
+                        
+                        if (moduller.length === 0) {
+                            $('#modulBosUyari').removeClass('d-none');
+                            return;
+                        }
+                        
+                        // Modülleri akordiyon olarak listele
+                        moduller.forEach(function(modul, index) {
+                            const modulId = modul.modul_id;
+                            const modulAdi = modul.modul_adi;
+                            const videolar = modul.videolar || [];
+                            const testler = modul.testler || [];
+                            
+                            // Akordiyon item oluştur
+                            const accordionItem = $('<div class="accordion-item">');
+                            
+                            // Akordiyon başlığı
+                            const accordionHeader = $('<h2 class="accordion-header">');
+                            accordionHeader.attr('id', 'heading-' + modulId);
+                            
+                            const accordionButton = $('<button class="accordion-button' + (index === 0 ? '' : ' collapsed') + '" type="button">');
+                            accordionButton.attr('data-bs-toggle', 'collapse');
+                            accordionButton.attr('data-bs-target', '#collapse-' + modulId);
+                            accordionButton.attr('aria-expanded', index === 0 ? 'true' : 'false');
+                            accordionButton.attr('aria-controls', 'collapse-' + modulId);
+                            accordionButton.html('<i class="fas fa-book me-2"></i>' + modulAdi);
+                            
+                            accordionHeader.append(accordionButton);
+                            
+                            // Akordiyon içeriği
+                            const accordionCollapse = $('<div class="accordion-collapse collapse' + (index === 0 ? ' show' : '') + '">');
+                            accordionCollapse.attr('id', 'collapse-' + modulId);
+                            accordionCollapse.attr('aria-labelledby', 'heading-' + modulId);
+                            accordionCollapse.attr('data-bs-parent', '#modullerAccordion');
+                            
+                            const accordionBody = $('<div class="accordion-body p-0">');
+                            const videoList = $('<div class="list-group list-group-flush">');
+                            
+                            if (videolar.length === 0) {
+                                videoList.append('<div class="list-group-item text-muted"><i class="fas fa-info-circle me-2"></i>Bu modül için henüz video bulunmamaktadır.</div>');
+                            } else {
+                                videolar.forEach(function(video) {
+                                    const videoItem = $('<a class="list-group-item list-group-item-action">');
+                                    videoItem.attr('href', '#');
+                                    videoItem.attr('data-video-id', video.video_id);
+                                    videoItem.html('<i class="fas fa-play-circle me-2"></i>' + video.video_adi);
+                                    
+                                    videoItem.on('click', function(e) {
+                                        e.preventDefault();
+                                        
+                                        // Seçili videoyu vurgula
+                                        $('.list-group-item').removeClass('active');
+                                        $(this).addClass('active');
+                                        
+                                        // Modül kilitli mi kontrol et
+                                        const modulId = $(this).closest('.accordion-item').data('modul-id');
+                                        if (modulKilitliMi(modulId)) {
+                                            alert('Bu modül kilitli. Önceki modüldeki testi başarıyla tamamlayın.');
+                                            return;
+                                        }
+                                        
+                                        // Video içeriğini getir
+                                        const videoId = $(this).data('video-id');
+                                        videoIcerikGetir(videoId);
+                                    });
+                                    
+                                    videoList.append(videoItem);
+                                });
+                            }
+                            
+                            // Modüle ait testleri ekle
+                            if (testler.length > 0) {
+                                testler.forEach(function(test) {
+                                    const testItem = $('<a class="list-group-item list-group-item-action test-item">');
+                                    testItem.attr('href', '#');
+                                    testItem.attr('data-test-id', test.test_id);
+                                    testItem.html('<i class="fas fa-clipboard-check me-2"></i>' + test.test_adi);
+                                    
+                                    testItem.on('click', function(e) {
+                                        e.preventDefault();
+                                        
+                                        // Seçili testi vurgula
+                                        $('.list-group-item').removeClass('active');
+                                        $(this).addClass('active');
+                                        
+                                        // Modül kilitli mi kontrol et
+                                        const modulId = $(this).closest('.accordion-item').data('modul-id');
+                                        if (modulKilitliMi(modulId)) {
+                                            alert('Bu modül kilitli. Önceki modüldeki testi başarıyla tamamlayın.');
+                                            return;
+                                        }
+                                        
+                                        // Test içeriğini getir
+                                        const testId = $(this).data('test-id');
+                                        testSorulariGetir(testId);
+                                    });
+                                    
+                                    videoList.append(testItem);
+                                });
+                            }
+                            
+                            accordionBody.append(videoList);
+                            accordionCollapse.append(accordionBody);
+                            
+                            // Akordiyon item'a ekle
+                            accordionItem.append(accordionHeader);
+                            accordionItem.append(accordionCollapse);
+                            
+                            // Ana akordiyon container'a ekle
+                            $('#modullerAccordion').append(accordionItem);
+                        });
+                        
+                        // İlk modülün ilk videosunu otomatik seç (varsa)
+                        if (moduller.length > 0 && moduller[0].videolar && moduller[0].videolar.length > 0) {
+                            setTimeout(function() {
+                                $('#collapse-' + moduller[0].modul_id + ' .list-group-item:first').click();
+                            }, 500);
+                        }
+                        
+                    } else {
+                        $('#modulBosUyari').removeClass('d-none');
+                        $('#modulBosUyari').text(response.message || 'Modüller yüklenirken bir hata oluştu.');
+                    }
+                },
+                error: function() {
+                    $('#modulYukleniyor').addClass('d-none');
+                    $('#modulBosUyari').removeClass('d-none');
+                    $('#modulBosUyari').text('Sunucu ile iletişim kurulurken bir hata oluştu.');
+                }
+            });
+        }
+        
+        // Modül içeriğini getiren fonksiyon
+        function modulIcerikGetir(modulId, modulAdi) {
+            seciliModulId = modulId;
+            
+            // Tüm modül butonlarının aktif sınıfını kaldır
+            $('#modulListesi .list-group-item').removeClass('active');
+            
+            // Seçilen modülü aktif yap
+            $(`#modulListesi .list-group-item[onclick*="modulIcerikGetir(${modulId}"]`).addClass('active');
+            
+            // İçerik bekleme ekranını göster, video container'i gizle
+            $('#icerikBekleme').removeClass('d-none');
+            $('#videoContainer').addClass('d-none');
+            
+            // AJAX ile modül içeriğini getir
+            $.ajax({
+                url: '/ogrenci/modul/' + modulId,
+                type: 'GET',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.success) {
+                        // İçerik varsa göster
+                        $('#icerikBekleme').addClass('d-none');
+                        $('#videoContainer').removeClass('d-none');
+                        
+                        // Video bilgilerini güncelle
+                        $('#videoBaslik').text(response.videoBaslik);
+                        $('#videoAciklama').text(response.videoAciklama);
+                        $('#videoFrame').attr('src', response.videoUrl);
+                    } else {
+                        // Hata durumu
+                        $('#icerikBekleme').html(`<div class="alert alert-warning mt-3"><i class="fas fa-exclamation-circle"></i> ${response.message}</div>`);
+                    }
+                },
+                error: function() {
+                    // Hata mesajı göster
+                    $('#icerikBekleme').html('<div class="alert alert-danger mt-3"><i class="fas fa-exclamation-triangle"></i> İçerik yüklenirken bir hata oluştu!</div>');
+                }
+            });
+        }
+        
+        // LocalStorage'dan izlenen videoları kontrol eden fonksiyon
+        function izlenenVideolariKontrolEt() {
+            // LocalStorage'dan izlenen videoları al
+            let izlenenVideolar = localStorage.getItem('izlenenVideolar');
+            if (!izlenenVideolar) {
+                // Eğer daha önce izlenen video yoksa boş bir dizi oluştur
+                izlenenVideolar = [];
+                localStorage.setItem('izlenenVideolar', JSON.stringify(izlenenVideolar));
+            } else {
+                // String'i JSON'a çevir
+                izlenenVideolar = JSON.parse(izlenenVideolar);
+            }
+            return izlenenVideolar;
+        }
+        
+        // Video izlendi olarak işaretle
+        function videoIzlendiOlarakIsaretle(videoId) {
+            let izlenenVideolar = izlenenVideolariKontrolEt();
+            // Video daha önce izlenmediyse ekle
+            if (!izlenenVideolar.includes(videoId)) {
+                izlenenVideolar.push(videoId);
+                localStorage.setItem('izlenenVideolar', JSON.stringify(izlenenVideolar));
+            }
+        }
+        
+        // Video izlendi mi kontrol et
+        function videoIzlendiMi(videoId) {
+            let izlenenVideolar = izlenenVideolariKontrolEt();
+            return izlenenVideolar.includes(Number(videoId));
+        }
+        
+        // Önceki videolar izlendi mi kontrol et
+        function oncekiVideolarIzlendiMi(oncekiVideoIdleri) {
+            let izlenenVideolar = izlenenVideolariKontrolEt();
+            // Tüm önceki videolar izlendiyse true dön
+            return oncekiVideoIdleri.every(videoId => izlenenVideolar.includes(Number(videoId)));
+        }
+        
+        // Video içeriğini getiren fonksiyon
+        function videoIcerikGetir(videoId) {
+            // İçerik yükleniyor göster
+            $('#icerikBekleme').removeClass('d-none');
+            $('#videoContainer').addClass('d-none');
+            $('#videoFrame').attr('src', '');
+            // Soru bölümünü gizleme işlemini kaldırdık
+            // $('#videoSoruBolumu').addClass('d-none');
+            
+            // AJAX ile video içeriğini getir
+            $.ajax({
+                url: '/ogrenci/video/' + videoId,
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        // Önceki videoların izlenme durumunu kontrol et
+                        const oncekiVideoIdleri = response.oncekiVideoIdleri || [];
+                        const oncekiVideolarIzlendi = oncekiVideolarIzlendiMi(oncekiVideoIdleri);
+                        
+                        // Önceki videolar izlenmemişse uyarı göster
+                        if (!oncekiVideolarIzlendi && oncekiVideoIdleri.length > 0) {
+                            $('#icerikBekleme').html(`
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>Uyarı!</strong> Bu videoyu izleyebilmek için önceki videoları tamamlamanız gerekmektedir.
+                                </div>
+                            `);
+                            return;
+                        }
+                        
+                        // Video başlık ve açıklamasını güncelle
+                        $('#videoBaslik').text(response.videoBaslik);
+                        $('#videoAciklama').text(response.videoAciklama);
+                        
+                        // YouTube URL'sini embed formatına dönüştür
+                        let videoUrl = response.videoUrl;
+                        
+                        // YouTube URL formatlarını kontrol et ve embed URL'sine dönüştür
+                        if (videoUrl.includes('youtube.com') || videoUrl.includes('youtu.be')) {
+                            // youtube.com/watch?v=VIDEO_ID formatı
+                            let videoIdMatch = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
+                            if (videoIdMatch && videoIdMatch[1]) {
+                                videoUrl = 'https://www.youtube.com/embed/' + videoIdMatch[1] + '?enablejsapi=1';
+                            }
+                        }
+                        
+                        // Video iframe'ini güncelle
+                        $('#videoFrame').attr('src', videoUrl);
+                        $('#videoFrame').attr('data-video-id', response.videoId);
+                        
+                        // Video tamamlama butonunu göster/gizle
+                        const videoIzlendi = videoIzlendiMi(videoId);
+                        if (videoIzlendi) {
+                            $('#btnVideoTamamlandi').addClass('btn-success').removeClass('btn-primary')
+                                .html('<i class="fas fa-check-circle me-2"></i> Video Tamamlandı')
+                                .prop('disabled', true);
+                        } else {
+                            $('#btnVideoTamamlandi').addClass('btn-primary').removeClass('btn-success')
+                                .html('<i class="fas fa-check-circle me-2"></i> Videoyu Tamamladım')
+                                .prop('disabled', true); // Başlangıçta devre dışı bırak
+                        }
+                        
+                        // Test konteynerini gizle, video konteynerini göster
+                        $('#icerikBekleme').addClass('d-none');
+                        $('#videoContainer').removeClass('d-none');
+                        $('#testContainer').addClass('d-none'); // Test konteynerini kesinlikle gizle
+                        
+                        // YouTube API'yi yükle
+                        if (!window.YT) {
+                            var tag = document.createElement('script');
+                            tag.src = "https://www.youtube.com/iframe_api";
+                            var firstScriptTag = document.getElementsByTagName('script')[0];
+                            firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+                        }
+                        
+                        // Video sorusunu getir
+                        getSoruBilgileri(videoId);
+                    } else {
+                        // Hata mesajı göster
+                        $('#icerikBekleme').html(`<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i> ${response.message}</div>`);
+                    }
+                },
+                error: function() {
+                    // Hata mesajı göster
+                    $('#icerikBekleme').html('<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i> Video yüklenirken bir hata oluştu!</div>');
+                }
+            });
+        }
+        
+        // Video ID'yi soru tablosundaki video ID'ye dönüştüren fonksiyon
+        function videoIdToSoruVideoId(id) {
+            // Soru ID - Video ID eşleştirme tablosu (verilen bilgilere göre)
+            const videoIdMapping = {
+                '1': 16, '2': 17, '3': 18, '4': 19, '5': 20, '6': 21, '7': 22, '8': 23, '9': 24, '10': 25,
+                '11': 26, '12': 27, '13': 28, '14': 29, '15': 30, '16': 46, '17': 47, '18': 48, '19': 49, '20': 50,
+                '21': 51, '22': 52, '23': 53, '24': 54, '25': 55, '26': 56, '27': 57, '28': 58, '29': 59, '30': 60,
+                '31': 61, '32': 62, '33': 63, '34': 64, '35': 65, '36': 66, '37': 67, '38': 68, '39': 69, '40': 70,
+                '41': 71, '42': 72, '43': 73, '44': 74, '45': 75
+            };
+            
+            // Eğer eşleştirme varsa kullan, yoksa orijinal ID'yi döndür
+            return videoIdMapping[id] || id;
+        }
+        
+        // Test sorularını getiren fonksiyon
+        function testSorulariGetir(testId) {
+            console.log('testSorulariGetir fonksiyonu çağrıldı, testId: ' + testId);
+            
+            // İçerik beklemesini göster, diğer içerik alanlarını gizle
+            $('#icerikBekleme').removeClass('d-none');
+            $('#videoContainer').addClass('d-none');
+            $('#testContainer').addClass('d-none');
+            $('#videoFrame').attr('src', '');
+            
+            // Test sorularını getir
+            $.ajax({
+                url: '/ogrenci/test/' + testId + '/sorular',
+                type: 'GET',
+                success: function(response) {
+                    // İçerik bekleme mesajını gizle
+                    $('#icerikBekleme').addClass('d-none');
+                    
+                    if (response.success) {
+                        // Test başlığını güncelle
+                        $('#testBaslik').text(response.testAdi || 'Test Soruları');
+                        
+                        // Test sorularını göster
+                        let sorularHTML = '';
+                        
+                        if (response.sorular && response.sorular.length > 0) {
+                            response.sorular.forEach(function(soru, index) {
+                                sorularHTML += `
+                                <div class="test-soru mb-4" data-soru-id="${soru.test_soru_id}">
+                                    <h5 class="mb-3"><span class="badge bg-info me-2">${index + 1}</span> ${soru.icerik}</h5>
+                                    
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" name="testCevap_${soru.test_soru_id}" id="testCevap_${soru.test_soru_id}_A" value="A">
+                                        <label class="form-check-label" for="testCevap_${soru.test_soru_id}_A">${soru.secenek_a}</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" name="testCevap_${soru.test_soru_id}" id="testCevap_${soru.test_soru_id}_B" value="B">
+                                        <label class="form-check-label" for="testCevap_${soru.test_soru_id}_B">${soru.secenek_b}</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" name="testCevap_${soru.test_soru_id}" id="testCevap_${soru.test_soru_id}_C" value="C">
+                                        <label class="form-check-label" for="testCevap_${soru.test_soru_id}_C">${soru.secenek_c}</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" name="testCevap_${soru.test_soru_id}" id="testCevap_${soru.test_soru_id}_D" value="D">
+                                        <label class="form-check-label" for="testCevap_${soru.test_soru_id}_D">${soru.secenek_d}</label>
+                                    </div>
+                                </div>
+                                <hr class="mb-4">
+                                `;
+                            });
+                            
+                            // Son HR etiketini kaldır
+                            sorularHTML = sorularHTML.replace(/<hr class="mb-4">$/, '');
+                        } else {
+                            sorularHTML = '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i> Bu test için soru bulunamadı!</div>';
+                        }
+                        
+                        // Test sorularını göster
+                        $('#testSorular').html(sorularHTML);
+                        
+                        // Test sonuç mesajını temizle ve gizle
+                        $('#testSonuc').html('').addClass('d-none');
+                        
+                        // Test ID'sini butonlara ekle
+                        $('#btnTestCevapGonder').attr('data-test-id', testId);
+                        
+                        // Test tamamlanma durumunu kontrol et
+                        const testTamamlandi = localStorage.getItem('test_' + testId + '_basarili') === 'true';
+                        
+                        if (testTamamlandi) {
+                            // Test daha önce tamamlanmışsa
+                            $('#btnTestCevapGonder').prop('disabled', true);
+                            $('#btnTestTamamlandi')
+                                .prop('disabled', true)
+                                .removeClass('btn-outline-success')
+                                .addClass('btn-secondary')
+                                .html('<i class="fas fa-check-circle me-2"></i> Test Tamamlandı');
+                                
+                            // Test sonucu mesajını göster
+                            $('#testSonuc').removeClass('d-none').addClass('alert-success').removeClass('alert-warning alert-danger')
+                                .html('<i class="fas fa-check-circle me-2"></i> Bu testi daha önce başarıyla tamamladınız.');
+                        } else {
+                            // Test henüz tamamlanmamışsa
+                            $('#btnTestCevapGonder').prop('disabled', false);
+                            $('#btnTestTamamlandi')
+                                .prop('disabled', true)
+                                .removeClass('btn-success btn-secondary')
+                                .addClass('btn-outline-success')
+                                .html('<i class="fas fa-check-circle me-2"></i> Testi Tamamla');
+                        }
+                        
+                        // Test konteynerini göster
+                        $('#testContainer').removeClass('d-none');
+                    } else {
+                        // Hata mesajı göster
+                        $('#icerikBekleme').removeClass('d-none').html(`<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i> ${response.message || 'Test soruları yüklenirken bir hata oluştu!'}</div>`);
+                    }
+                },
+                error: function() {
+                    // Hata mesajı göster
+                    $('#icerikBekleme').removeClass('d-none').html('<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i> Test soruları yüklenirken bir hata oluştu!</div>');
+                }
+            });
+        }
+        
+        // Test cevaplarını gönderen fonksiyon
+        function testCevapGonder() {
+            const testId = $('#btnTestCevapGonder').attr('data-test-id');
+            if (!testId) {
+                $('#testSonuc').removeClass('d-none').addClass('alert-danger')
+                    .html('<i class="fas fa-exclamation-triangle me-2"></i> Test ID bulunamadı!');
+                return;
+            }
+            
+            // Tüm soruları topla
+            const cevaplar = {};
+            let tumSorularCevaplandi = true;
+            
+            $('.test-soru').each(function() {
+                const soruId = $(this).data('soru-id');
+                const seciliRadio = $(`input[name="testCevap_${soruId}"]:checked`);
+                const seciliCevap = seciliRadio.val();
+                
+                if (seciliCevap) {
+                    // Hem şık ismini (A, B, C, D) hem de şık içeriğini gönder
+                    const seciliLabel = $(`label[for="testCevap_${soruId}_${seciliCevap}"]`).text();
+                    cevaplar[soruId] = seciliCevap + ": " + seciliLabel;
+                    console.log(`Soru ${soruId} için seçilen cevap: ${seciliCevap} (${seciliLabel})`);
+                } else {
+                    tumSorularCevaplandi = false;
+                }
+            });
+            
+            if (!tumSorularCevaplandi) {
+                $('#testSonuc').removeClass('d-none').addClass('alert-warning').removeClass('alert-success alert-danger')
+                    .html('<i class="fas fa-exclamation-triangle me-2"></i> Lütfen tüm soruları cevaplayın!');
+                return;
+            }
+            
+            // Cevapları gönder
+            $.ajax({
+                url: '/ogrenci/test/cevapkontrol',
+                type: 'POST',
+                data: { testId: testId, ...cevaplar },
+                success: function(response) {
+                    if (response.success) {
+                        if (response.testBasarili) {
+                            $('#testSonuc').removeClass('d-none').addClass('alert-success').removeClass('alert-warning alert-danger')
+                                .html(`<i class="fas fa-check-circle me-2"></i> Tebrikler! ${response.dogruCevapSayisi}/${response.toplamSoruSayisi} soruyu doğru cevapladınız. Test başarılı. "Test Tamamlandı" butonuna basarak ilerleyebilirsiniz.`);
+                            
+                            // Cevap butonunu devre dışı bırak
+                            $('#btnTestCevapGonder').prop('disabled', true);
+                            
+                            // Test Tamamlandı butonunu aktifleştir, görünümünü değiştir ve test ID'sini ekle
+                            $('#btnTestTamamlandi')
+                                .prop('disabled', false)
+                                .attr('data-test-id', testId)
+                                .removeClass('btn-outline-success')
+                                .addClass('btn-success')
+                                .html('<i class="fas fa-check-circle me-2"></i> Testi Tamamla');
+                            
+                            // Modül kilit durumunu kontrol et ve güncelle
+                            updateModulKilitleri();
+                            
+                            // Modül listesini yenile
+                            yenileModulListesi();
+                        } else {
+                            $('#testSonuc').removeClass('d-none').addClass('alert-danger').removeClass('alert-warning alert-success')
+                                .html(`<i class="fas fa-times-circle me-2"></i> ${response.dogruCevapSayisi}/${response.toplamSoruSayisi} soruyu doğru cevapladınız. Bir sonraki modülü açmak için en az 2 soruyu doğru cevaplamalısınız.`);
+                        }
+                    } else {
+                        $('#testSonuc').removeClass('d-none').addClass('alert-danger').removeClass('alert-warning alert-success')
+                            .html(`<i class="fas fa-exclamation-triangle me-2"></i> ${response.message || 'Cevaplar kontrol edilirken bir hata oluştu!'}`);                            
+                    }
+                },
+                error: function() {
+                    $('#testSonuc').removeClass('d-none').addClass('alert-danger').removeClass('alert-warning alert-success')
+                        .html('<i class="fas fa-exclamation-triangle me-2"></i> Cevaplar gönderilirken bir hata oluştu!');
+                }
+            });
+        }
+        
+        // Video sorusunu getiren fonksiyon
+        function getSoruBilgileri(videoId) {
+            console.log('%c getSoruBilgileri fonksiyonu çağrıldı, videoId: ' + videoId, 'background: #222; color: #bada55; font-size: 16px');
+            
+            // Video ID'den soru ID'ye dönüştürme
+            // Verilen eşleştirme tablosuna göre, video_id 16 için soru_id 2, video_id 17 için soru_id 3, vb.
+            // Bu durumda, soru_id = video_id - 14 gibi bir formül kullanabiliriz (16-14=2, 17-14=3, 18-14=4)
+            
+            // Soru ID'yi doğrudan hesaplayarak bulalım
+            let soruId = null;
+            
+            // Video ID'ye göre soru ID'yi belirle - daha güvenli bir yaklaşım
+            var videoToSoruMap = {
+                16: 2, 17: 3, 18: 4, 19: 6, 20: 7, 21: 8, 22: 9, 23: 10,
+                24: 11, 25: 12, 26: 13, 27: 14, 28: 15, 29: 16, 30: 17,
+                46: 18, 47: 19, 48: 20, 49: 21, 50: 22, 51: 23, 52: 45,
+                53: 46, 54: 47, 55: 48, 56: 49, 57: 50, 58: 51, 59: 52,
+                60: 53, 61: 54, 62: 55, 63: 56, 64: 57, 65: 58, 66: 59,
+                67: 60, 68: 61, 69: 62, 70: 63, 71: 64, 72: 65, 73: 66,
+                74: 67, 75: 68
+            };
+            
+            // Eğer eşleştirme varsa kullan, yoksa null döndür (hata durumunu daha iyi yönetmek için)
+            soruId = videoToSoruMap[videoId] || null;
+            
+            // Eğer eşleştirme bulunamadıysa, video ID'yi kullan
+            if (soruId === null) {
+                console.warn('%c Video ID ' + videoId + ' için eşleştirme bulunamadı, doğrudan video ID kullanılıyor', 'background: orange; color: black; font-size: 16px');
+                soruId = videoId;
+            }
+            
+            console.log('%c Video ID ' + videoId + ' için soru ID ' + soruId + ' olarak belirlendi', 'background: #222; color: #bada55; font-size: 16px');
+            
+            // Soru ID null veya undefined ise hata mesajı göster
+            if (!soruId) {
+                console.error('%c HATA: Soru ID belirlenemedi!', 'background: red; color: white; font-size: 16px');
+                $('#soruMetni').text('Soru ID belirlenemedi, lütfen sayfayı yenileyin.');
+                return;
+            }
+            
+            // Test konteynerini gizle
+            $('#testContainer').addClass('d-none');
+            
+            // AJAX öncesi soru bölümünü temizle
+            $('#soruMetni').text('Soru yükleniyor...');
+            $('#labelVideoCevapA').text('Yükleniyor...');
+            $('#labelVideoCevapB').text('Yükleniyor...');
+            $('#labelVideoCevapC').text('Yükleniyor...');
+            $('#labelVideoCevapD').text('Yükleniyor...');
+            
+            // Video sorusunu getir - doğrudan soru ID'yi kullanarak
+            console.log('%c Soru getirmek için AJAX çağrısı yapılıyor, URL: /ogrenci/soru/' + soruId, 'background: #222; color: #bada55; font-size: 16px');
+            
+            // AJAX çağrısını yap
+            $.ajax({
+                url: '/ogrenci/soru/' + soruId,
+                type: 'GET',
+                dataType: 'json', // JSON yanıt bekliyoruz
+                cache: false, // Önbellek kullanma
+                timeout: 10000, // 10 saniye timeout
+                success: function(response) {
+                    console.log('%c Soru AJAX yanıtı alındı', 'background: green; color: white; font-size: 16px');
+                    console.log('Soru AJAX yanıtı (ham):', response);
+                    console.log('Soru AJAX yanıtı (JSON):', JSON.stringify(response));
+                    console.log('Yanıt türü:', typeof response);
+                    console.log('Yanıt içindeki alanlar:', Object.keys(response));
+                    
+                    if (response.success === true) {
+                        console.log('Soru başarıyla yüklendi');
+                        console.log('Soru ID:', response.soruId);
+                        console.log('Soru içeriği:', response.soruIcerik);
+                        console.log('Seçenek A:', response.secenekA);
+                        console.log('Seçenek B:', response.secenekB);
+                        console.log('Seçenek C:', response.secenekC);
+                        console.log('Seçenek D:', response.secenekD);
+                        
+                        // Soru metni ve seçenekleri görüntüle
+                        if (response.soruIcerik) {
+                            $('#soruMetni').text(response.soruIcerik);
+                        } else {
+                            $('#soruMetni').text('Soru içeriği bulunamadı');
+                        }
+                        
+                        $('#labelVideoCevapA').text(response.secenekA || 'Seçenek A');
+                        $('#labelVideoCevapB').text(response.secenekB || 'Seçenek B');
+                        $('#labelVideoCevapC').text(response.secenekC || 'Seçenek C');
+                        $('#labelVideoCevapD').text(response.secenekD || 'Seçenek D');
+                        
+                        // Cevap seçeneklerini sıfırla
+                        $('input[name="videoCevap"]').prop('checked', false);
+                        $('#videoCevapSonuc').addClass('d-none');
+                        
+                        // Cevabı Gönder butonunu devre dışı bırak
+                        $('#btnVideoCevapGonder').prop('disabled', true);
+                        
+                        // Şıklara tıklama olayını dinle
+                        $('input[name="videoCevap"]').off('change').on('change', function() {
+                            console.log('Video cevap seçeneği seçildi');
+                            // Bir şık seçildiğinde Cevabı Gönder butonunu aktif et
+                            $('#btnVideoCevapGonder').prop('disabled', false);
+                        });
+                        
+                        // Soru bölümünü göster
+                        $('#videoSoruBolumu').removeClass('d-none');
+                        console.log('Soru bölümü görünür yapıldı');
+                    } else {
+                        // Soru yoksa direkt tamamlama butonunu aktif et
+                        $('#btnVideoTamamlandi').prop('disabled', false);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('%c AJAX HATASI: Soru yüklenirken bir hata oluştu!', 'background: red; color: white; font-size: 16px');
+                    console.error('Status:', status);
+                    console.error('Error:', error);
+                    console.error('Response:', xhr.responseText);
+                    
+                    let errorMessage = 'Soru yüklenirken bir hata oluştu: ' + error;
+                    
+                    try {
+                        // Sunucudan dönen hata mesajını almaya çalış
+                        if (xhr.responseText) {
+                            const errorResponse = JSON.parse(xhr.responseText);
+                            if (errorResponse.message) {
+                                errorMessage = errorResponse.message;
+                            }
+                            if (errorResponse.errorDetail) {
+                                console.error('Hata detayı:', errorResponse.errorDetail);
+                                errorMessage += ' (Detay: ' + errorResponse.errorDetail + ')';
+                            }
+                            if (errorResponse.errorType) {
+                                console.error('Hata tipi:', errorResponse.errorType);
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Hata mesajı ayrıştırılamadı:', e);
+                    }
+                    
+                    $('#soruMetni').text(errorMessage);
+                    $('#videoSoruBolumu').removeClass('d-none');
+                    // Sadece soru metni görünsün, seçenekler ve butonlar gizlensin
+                    $('.video-cevap-secenekleri').addClass('d-none');
+                    $('#btnVideoCevapGonder').addClass('d-none');
+                    // Tamamlama butonunu aktif et
+                    $('#btnVideoTamamlandi').prop('disabled', false);
+                }
+            });
+        }
+        
+        // Video sorusu için cevap gönderme fonksiyonu
+        function videoCevapGonder() {
+            const videoId = $('#videoFrame').attr('data-video-id');
+            const cevap = $('input[name="videoCevap"]:checked').val();
+            
+            if (!cevap) {
+                alert('Lütfen bir cevap seçin!');
+                return;
+            }
+            
+            console.log('%c Seçilen cevap: ' + cevap, 'background: #222; color: #bada55; font-size: 16px');
+            
+            // Video ID'den soru ID'ye dönüştürme
+            let soruId = null;
+            
+            // Video ID'ye göre soru ID'yi belirle - daha güvenli bir yaklaşım
+            var videoToSoruMap = {
+                16: 2, 17: 3, 18: 4, 19: 6, 20: 7, 21: 8, 22: 9, 23: 10,
+                24: 11, 25: 12, 26: 13, 27: 14, 28: 15, 29: 16, 30: 17,
+                46: 18, 47: 19, 48: 20, 49: 21, 50: 22, 51: 23, 52: 45,
+                53: 46, 54: 47, 55: 48, 56: 49, 57: 50, 58: 51, 59: 52,
+                60: 53, 61: 54, 62: 55, 63: 56, 64: 57, 65: 58, 66: 59,
+                67: 60, 68: 61, 69: 62, 70: 63, 71: 64, 72: 65, 73: 66,
+                74: 67, 75: 68
+            };
+            
+            // Eğer eşleştirme varsa kullan, yoksa null döndür (hata durumunu daha iyi yönetmek için)
+            soruId = videoToSoruMap[videoId] || null;
+            
+            // Eğer eşleştirme bulunamadıysa, video ID'yi kullan
+            if (soruId === null) {
+                console.warn('%c Video ID ' + videoId + ' için eşleştirme bulunamadı, doğrudan video ID kullanılıyor', 'background: orange; color: black; font-size: 16px');
+                soruId = videoId;
+            }
+            
+            console.log('%c Cevap gönderme için Video ID ' + videoId + ' için soru ID ' + soruId + ' olarak belirlendi', 'background: #222; color: #bada55; font-size: 16px');
+            
+            console.log('Cevap gönderme: Video ID ' + videoId + ' için soru ID ' + soruId + ' olarak belirlendi');
+            
+            // Cevabı kontrol et - doğrudan soru ID'yi kullanarak
+            $.ajax({
+                url: '/ogrenci/soru/' + soruId + '/cevapla',
+                type: 'POST',
+                data: { cevap: cevap },
+                dataType: 'json', // JSON yanıt bekliyoruz
+                cache: false, // Önbellek kullanma
+                timeout: 10000, // 10 saniye timeout
+                success: function(response) {
+                    if (response.success) {
+                        // Cevap sonucunu göster
+                        if (response.dogruCevap) {
+                            $('#videoCevapSonuc').removeClass('d-none alert-danger').addClass('alert-success')
+                                .html(`<i class="fas fa-check-circle me-2"></i> Doğru cevap! Videoyu tamamlayabilirsiniz.`);
+                            
+                            // Cevap butonunu devre dışı bırak
+                            $('#btnVideoCevapGonder').prop('disabled', true);
+                            
+                            // Tamamlama butonunu aktif et
+                            $('#btnVideoTamamlandi').prop('disabled', false);
+                            
+                        } else {
+                            $('#videoCevapSonuc').removeClass('d-none alert-success').addClass('alert-danger')
+                                .html(`<i class="fas fa-times-circle me-2"></i> Yanlış cevap! Lütfen tekrar deneyin.`);
+                        }
+                    } else {
+                        $('#videoCevapSonuc').removeClass('d-none alert-success').addClass('alert-danger')
+                            .html(`<i class="fas fa-exclamation-triangle me-2"></i> ${response.message || 'Bir hata oluştu!'}`);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('%c AJAX HATASI: Cevap gönderilirken bir hata oluştu!', 'background: red; color: white; font-size: 16px');
+                    console.error('Status:', status);
+                    console.error('Error:', error);
+                    console.error('Response:', xhr.responseText);
+                    
+                    let errorMessage = 'Sunucu ile iletişim kurulurken bir hata oluştu!';
+                    
+                    try {
+                        // Sunucudan dönen hata mesajını almaya çalış
+                        if (xhr.responseText) {
+                            const errorResponse = JSON.parse(xhr.responseText);
+                            if (errorResponse.message) {
+                                errorMessage = errorResponse.message;
+                            }
+                            if (errorResponse.errorDetail) {
+                                console.error('Hata detayı:', errorResponse.errorDetail);
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Hata mesajı ayrıştırılamadı:', e);
+                    }
+                    
+                    $('#videoCevapSonuc').removeClass('d-none alert-success').addClass('alert-danger')
+                        .html(`<i class="fas fa-exclamation-triangle me-2"></i> ${errorMessage}`);
+                }
+            });
+        }
+        
+        // Video tamamlandı butonuna tıklanınca çalışacak fonksiyon
+        function videoTamamlandi() {
+            const videoId = $('#videoFrame').attr('data-video-id');
+            if (!videoId) return;
+            
+            // Videoyu tamamlandı olarak işaretle
+            videoyuTamamlaOlarakIsaretle(videoId);
+        }
+        
+        // Videoyu tamamla olarak işaretle
+        function videoyuTamamlaOlarakIsaretle(videoId) {
+            // Otomatik olarak tamamlandı olarak işaretle
+            $.ajax({
+                url: '/ogrenci/video/' + videoId + '/cevapla',
+                type: 'POST',
+                data: { cevap: 'otomatik' },
+                success: function(response) {
+                    if (response.success && response.dogruCevap) {
+                        // Video tamamlandı olarak işaretle
+                        $('#btnVideoTamamlandi').addClass('btn-success').removeClass('btn-primary')
+                            .html('<i class="fas fa-check-circle me-2"></i> Video Tamamlandı')
+                            .prop('disabled', true);
+                        
+                        // LocalStorage'a kaydet
+                        videoIzlendiOlarakIsaretle(Number(videoId));
+                            
+                        // Modül listesini yenile
+                        yenileModulListesi();
+                    } else {
+                        alert('Video tamamlanırken bir hata oluştu!');
+                    }
+                },
+                error: function() {
+                    alert('Video tamamlanırken bir hata oluştu!');
+                }
+            });
+        }
+        
+        // Modül kilit durumunu kontrol eden ve güncelleyen fonksiyon
+        function updateModulKilitleri() {
+            // Tüm modüllerin kilit durumunu güncelle
+            // İlk modül her zaman açık olacak
+            localStorage.setItem('modul_1_kilitli', 'false');
+            
+            // Maksimum modül sayısı (dinamik olarak belirlenebilir)
+            const maxModulSayisi = 10; // Örnek olarak 10 modül
+            
+            // Her modül için, bir önceki modülün testlerinin başarı durumunu kontrol et
+            for (let i = 2; i <= maxModulSayisi; i++) {
+                const oncekiModulId = i - 1;
+                const oncekiModulTestBasarili = testBasariliMi(oncekiModulId);
+                
+                // Önceki modüldeki test başarılı değilse, bu modülü kilitle
+                localStorage.setItem('modul_' + i + '_kilitli', oncekiModulTestBasarili ? 'false' : 'true');
+                
+                console.log('Modül ' + i + ' kilit durumu güncellendi:', !oncekiModulTestBasarili);
+                
+                // Eğer önceki modül kilitliyse, sonraki modüllerin hepsini kilitle ve döngüden çık
+                if (!oncekiModulTestBasarili) {
+                    for (let j = i + 1; j <= maxModulSayisi; j++) {
+                        localStorage.setItem('modul_' + j + '_kilitli', 'true');
+                        console.log('Modül ' + j + ' otomatik olarak kilitlendi');
+                    }
+                    break;
+                }
+            }
+        }
+        
+        // Belirli bir modüldeki herhangi bir testin başarılı olup olmadığını kontrol eden fonksiyon
+        function testBasariliMi(modulId) {
+            // Modüle ait test ID'lerini bul
+            const testIdleri = getModulTestIdleri(modulId);
+            
+            // Herhangi bir test başarılı mı kontrol et
+            for (let i = 0; i < testIdleri.length; i++) {
+                const testId = testIdleri[i];
+                const testKey = 'test_' + testId + '_basarili';
+                if (localStorage.getItem(testKey) === 'true') {
+                    return true; // En az bir test başarılı
+                }
+            }
+            
+            return false; // Hiçbir test başarılı değil
+        }
+        
+        // Test tamamlandı işlemini gerçekleştiren fonksiyon
+        function testTamamlandi() {
+            // Test ID'sini al
+            const testId = $('#btnTestTamamlandi').attr('data-test-id');
+            
+            if (!testId) {
+                console.error('Test ID bulunamadı!');
+                return;
+            }
+            
+            // Test başarılı olduğunu localStorage'a kaydet
+            localStorage.setItem('test_' + testId + '_basarili', 'true');
+            console.log('Test ' + testId + ' başarılı olarak işaretlendi.');
+            
+            // Test Tamamlandı butonunu güncelle
+            $('#btnTestTamamlandi')
+                .prop('disabled', true)
+                .removeClass('btn-success')
+                .addClass('btn-secondary')
+                .html('<i class="fas fa-check-circle me-2"></i> Test Tamamlandı');
+            
+            // Test sonucu mesajını güncelle
+            $('#testSonuc').html('<i class="fas fa-check-circle me-2"></i> Test başarıyla tamamlandı ve kaydedildi. Bir sonraki modül açıldı.');
+            
+            // Modül kilit durumunu kontrol et ve güncelle
+            updateModulKilitleri();
+            
+            // Modül listesini yenile
+            yenileModulListesi();
+        }
+        
+        // Belirli bir modüle ait test ID'lerini döndüren fonksiyon
+        function getModulTestIdleri(modulId) {
+            // Bu örnekte sabit değerler kullanıyoruz, gerçek uygulamada veritabanından gelecek
+            const modulTestMap = {
+                1: [1, 2, 3], // Modül 1'e ait test ID'leri
+                2: [4, 5, 6], // Modül 2'ye ait test ID'leri
+                3: [7, 8, 9]  // Modül 3'e ait test ID'leri
+            };
+            
+            return modulTestMap[modulId] || [];
+        }
+        
+        // Modülün kilitli olup olmadığını kontrol eden fonksiyon
+        function modulKilitliMi(modulId) {
+            if (modulId === 1) {
+                return false; // İlk modül her zaman açık
+            }
+            
+            const kilitKey = 'modul_' + modulId + '_kilitli';
+            return localStorage.getItem(kilitKey) === 'true';
+        }
+        
+        // Modül listesini yenileme fonksiyonu
+        function yenileModulListesi() {
+            const dersId = $('#dersModulModal').data('ders-id');
+            if (dersId) {
+                // Modül listesini yeniden yükle
+                $.ajax({
+                    url: '/ogrenci/ders/' + dersId + '/moduller',
+                    type: 'GET',
+                    success: function(response) {
+                        if (response.success) {
+                            // Modüller listesini güncelle
+                            let modullerHTML = '';
+                            
+                            if (response.moduller && response.moduller.length > 0) {
+                                response.moduller.forEach(function(modul, modulIndex) {
+                                    // Modül kilit durumunu kontrol et
+                                    const modulId = modul.modul_id || modulIndex + 1;
+                                    const kilitli = modulKilitliMi(modulId);
+                                    const kilitliClass = kilitli ? 'bg-light text-muted' : '';
+                                    const kilitliIcon = kilitli ? '<i class="fas fa-lock text-warning me-2"></i>' : '';
+                                    
+                                    let videolarHTML = '';
+                                    let testlerHTML = '';
+                                    
+                                    // Eğer modül kilitli değilse videoları ve testleri göster
+                                    if (!kilitli) {
+                                        if (modul.videolar && modul.videolar.length > 0) {
+                                            modul.videolar.forEach(function(video, videoIndex) {
+                                                // Video izlendi mi kontrol et (localStorage'dan)
+                                                const izlendi = videoIzlendiMi(video.video_id || video.videoId);
+                                                const izlendiClass = izlendi ? 'text-success' : '';
+                                                const izlendiIcon = izlendi ? '<i class="fas fa-check-circle text-success me-1"></i>' : '';
+                                                
+                                                videolarHTML += `
+                                                    <li class="list-group-item d-flex justify-content-between align-items-center ${izlendiClass}">
+                                                        <a href="javascript:void(0)" class="video-link w-100" onclick="videoIcerikGetir(${video.videoId})">
+                                                            ${izlendiIcon} ${video.videoAdi}
+                                                        </a>
+                                                    </li>
+                                                `;
+                                            });
+                                        } else {
+                                            videolarHTML = '<li class="list-group-item">Bu modüle ait video bulunmuyor.</li>';
+                                        }
+                                        
+                                        // Testleri ekle
+                                        if (modul.testler && modul.testler.length > 0) {
+                                            modul.testler.forEach(function(test) {
+                                                // Test başarılı mı kontrol et
+                                                const testBasarili = localStorage.getItem('test_' + test.test_id + '_basarili') === 'true';
+                                                const testClass = testBasarili ? 'text-success' : '';
+                                                const testIcon = testBasarili ? '<i class="fas fa-check-circle text-success me-1"></i>' : '';
+                                                
+                                                testlerHTML += `
+                                                    <li class="list-group-item d-flex justify-content-between align-items-center ${testClass}">
+                                                        <a href="javascript:void(0)" class="test-link" onclick="testSorulariGetir(${test.test_id})">
+                                                            ${testIcon} ${test.test_adi || 'Test ' + test.test_id}
+                                                        </a>
+                                                        ${testBasarili ? '<span class="badge bg-success rounded-pill"><i class="fas fa-check-circle"></i> Tamamlandı</span>' : ''}
+                                                    </li>
+                                                `;
+                                            });
+                                        }
+                                    } else {
+                                        // Modül kilitliyse bilgi mesajı göster
+                                        videolarHTML = '<li class="list-group-item text-center"><i class="fas fa-lock text-warning me-2"></i> Bu modül kilitli. Önceki modüldeki testi başarıyla tamamlayın.</li>';
+                                    }
+                                    
+                                    // Tüm içeriği birleştir
+                                    const icerikHTML = videolarHTML + (testlerHTML ? testlerHTML : '');
+                                    
+                                    modullerHTML += `
+                                        <div class="accordion-item ${kilitliClass}" data-modul-id="${modulId}">
+                                            <h2 class="accordion-header" id="heading${modulIndex}">
+                                                <button class="accordion-button ${modulIndex === 0 ? '' : 'collapsed'} ${kilitliClass}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse${modulIndex}" aria-expanded="${modulIndex === 0 ? 'true' : 'false'}" aria-controls="collapse${modulIndex}">
+                                                    ${kilitliIcon} ${modul.modulAdi}
+                                                </button>
+                                            </h2>
+                                            <div id="collapse${modulIndex}" class="accordion-collapse collapse ${modulIndex === 0 ? 'show' : ''}" aria-labelledby="heading${modulIndex}" data-bs-parent="#modullerAccordion">
+                                                <div class="accordion-body p-0">
+                                                    <ul class="list-group list-group-flush">
+                                                        ${icerikHTML}
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                });
+                            } else {
+                                modullerHTML = '<div class="alert alert-info">Bu derse ait modül bulunmuyor.</div>';
+                            }
+                            
+                            $('#modullerAccordion').html(modullerHTML);
+                        }
+                    }
+                });
+            }
+        }
+        
+        // Sayfa yüklenirken satın alma butonuna tıklama olayı ekle
+        $(document).ready(function() {
+            $('#btnSatinAlOnayla').click(function() {
+                dersSatinAl();
+            });
+            
+            // Profil formunun gönderilmesi
+            $('#profilGuncelleForm').submit(function(e) {
+                e.preventDefault();
+                profilGuncelle();
+            });
+            
+            // Sayfa yüklenirken modül kilit durumlarını kontrol et
+            updateModulKilitleri();
+            
+            console.log('Modül kilit durumları kontrol edildi ve güncellendi.');
+            
+            // Modal kapatıldığında video durdur
+            $('#dersModulModal').on('hidden.bs.modal', function () {
+                $('#videoFrame').attr('src', '');
+            });
+        });
+        
+        // Ders satın alma işlemini gerçekleştiren fonksiyon
+        function dersSatinAl() {
+            if (!seciliDersId) {
+                alert('Lütfen bir ders seçin!');
+                return;
+            }
+            
+            // Satın alma butonunu devre dışı bırak ve yükleniyor göster
+            $('#btnSatinAlOnayla').prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> İşleniyor...');
+            
+            // AJAX ile satın alma işlemini gerçekleştir
+            $.ajax({
+                url: '/ogrenci/ders/satinal',
+                type: 'POST',
+                data: { dersId: seciliDersId },
+                success: function(response) {
+                    if (response.success) {
+                        // Başarılı satın alma işlemi
+                        alert(response.message);
+                        // Sayfayı yenile
+                        window.location.reload();
+                    } else {
+                        // Hata durumu
+                        alert(response.message);
+                        // Butonu tekrar aktif et
+                        $('#btnSatinAlOnayla').prop('disabled', false).html('Satın Al');
+                    }
+                },
+                error: function() {
+                    alert('Satın alma işlemi sırasında bir hata oluştu!');
+                    // Butonu tekrar aktif et
+                    $('#btnSatinAlOnayla').prop('disabled', false).html('Satın Al');
+                }
+            });
+        }
+        // Sınavı başlatma fonksiyonu
+        function sinaviBaslat(button) {
+            // Sınav ID'sini al
+            const sinavId = $(button).data('sinav-id');
+            
+            // Global değişkene kaydet
+            currentSinavId = sinavId;
+            
+            // Modal başlığını güncelle
+            $('#sinavModalLabel').text('Final Sınavı');
+            
+            // Modalı göster
+            $('#sinavModal').modal('show');
+            
+            // Yükleniyor göstergesini göster, soruları gizle
+            $('#sinavYukleniyor').removeClass('d-none');
+            $('#sinavSorulari').addClass('d-none');
+            
+            // Sonuç alanını gizle (tekrar deneme durumunda)
+            $('#sinavSonucAlani').addClass('d-none');
+            
+            // Sınav sorularını getir
+            sinavSorulariniGetir(sinavId);
+        }
+        
+        // Yorum bölümünü gösterme/gizleme fonksiyonu
+        function yorumlariGoster(button) {
+            const dersId = button.getAttribute('data-ders-id');
+            const dersAdi = button.getAttribute('data-ders-adi');
+            const yorumlarDiv = document.getElementById(`yorumlar-${dersId}`);
+            
+            // Yorum bölümünü aç/kapat
+            if (yorumlarDiv.style.display === 'none') {
+                yorumlarDiv.style.display = 'block';
+                // Yorumları yükle
+                yorumlariYukle(dersId);
+            } else {
+                yorumlarDiv.style.display = 'none';
+            }
+        }
+        
+        // Yorumları yükleme fonksiyonu
+        function yorumlariYukle(dersId) {
+            const yorumListesi = document.getElementById(`yorum-listesi-${dersId}`);
+            yorumListesi.innerHTML = `
+                <div class="loading-comments">
+                    <i class="fas fa-spinner fa-spin"></i> Yorumlar yükleniyor...
+                </div>
+            `;
+            
+            fetch(`/ogrenci/yorumlar/${dersId}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Yorumlar yüklenirken bir hata oluştu');
+                    }
+                    return response.json();
+                })
+                .then(yorumlar => {
+                    if (yorumlar.length === 0) {
+                        yorumListesi.innerHTML = `
+                            <div class="no-comments">
+                                <p>Bu ders için henüz yorum yapılmamış.</p>
+                            </div>
+                        `;
+                    } else {
+                        yorumListesi.innerHTML = '';
+                        yorumlar.forEach(yorum => {
+                            const yorumItem = document.createElement('div');
+                            yorumItem.className = 'comment-item';
+                            yorumItem.innerHTML = `
+                                <div class="comment-header">
+                                    <span class="comment-author">${yorum.kullaniciAdi}</span>
+                                    <span class="comment-date">${formatTarih(yorum.tarih)}</span>
+                                </div>
+                                <div class="comment-content">${yorum.yorumMetni}</div>
+                            `;
+                            yorumListesi.appendChild(yorumItem);
+                        });
+                    }
+                })
+                .catch(error => {
+                    yorumListesi.innerHTML = `
+                        <div class="no-comments">
+                            <p>Hata: ${error.message}</p>
+                        </div>
+                    `;
+                    console.error('Yorum yükleme hatası:', error);
+                });
+        }
+        
+        // Yorum ekleme fonksiyonu
+        function yorumEkle(button) {
+            const dersId = button.getAttribute('data-ders-id');
+            const yorumMetni = document.getElementById(`yorum-metni-${dersId}`).value.trim();
+            
+            if (!yorumMetni) {
+                alert('Lütfen bir yorum yazın.');
+                return;
+            }
+            
+            // Yorum gönderme
+            fetch('/ogrenci/yorum-ekle', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `dersId=${dersId}&yorumMetni=${encodeURIComponent(yorumMetni)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Yorum başarıyla eklendi
+                    document.getElementById(`yorum-metni-${dersId}`).value = '';
+                    
+                    // Yeni yorumu ekle
+                    const yorumListesi = document.getElementById(`yorum-listesi-${dersId}`);
+                    
+                    // Eğer "henüz yorum yapılmamış" mesajı varsa temizle
+                    if (yorumListesi.querySelector('.no-comments')) {
+                        yorumListesi.innerHTML = '';
+                    }
+                    
+                    const yorumItem = document.createElement('div');
+                    yorumItem.className = 'comment-item';
+                    yorumItem.innerHTML = `
+                        <div class="comment-header">
+                            <span class="comment-author">${data.yorumBilgisi.kullaniciAdi}</span>
+                            <span class="comment-date">${formatTarih(data.yorumBilgisi.tarih)}</span>
+                        </div>
+                        <div class="comment-content">${data.yorumBilgisi.yorumMetni}</div>
+                    `;
+                    
+                    // Yeni yorumu en üste ekle
+                    if (yorumListesi.firstChild) {
+                        yorumListesi.insertBefore(yorumItem, yorumListesi.firstChild);
+                    } else {
+                        yorumListesi.appendChild(yorumItem);
+                    }
+                } else {
+                    alert(`Hata: ${data.message}`);
+                }
+            })
+            .catch(error => {
+                alert('Yorum eklenirken bir hata oluştu.');
+                console.error('Yorum ekleme hatası:', error);
+            });
+        }
+        
+        // Tarih formatı için yardımcı fonksiyon
+        function formatTarih(tarihStr) {
+            const tarih = new Date(tarihStr);
+            return tarih.toLocaleDateString('tr-TR', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // Sınav sorularını getiren fonksiyon
+        function sinavSorulariniGetir(sinavId) {
+            $.ajax({
+                url: '/api/sinav-sorulari',
+                type: 'GET',
+                data: { sinavId: sinavId },
+                success: function(response) {
+                    if (response && response.success) {
+                        // Soruları görüntüle
+                        renderSinavSorulari(response.sorular);
+                    } else {
+                        // Hata durumunda
+                        $('#sinavYukleniyor').addClass('d-none');
+                        
+                        // Sınav tamamlandı durumu
+                        if (response.sinavTamamlandi) {
+                            $('#sinavSorulari').html(
+                                `<div class="alert alert-success text-center">
+                                    <i class="fas fa-check-circle fa-3x mb-3"></i>
+                                    <h4>${response.message}</h4>
+                                    <p>Sertifikanızı Sertifikalarım bölümünde görebilirsiniz.</p>
+                                </div>`
+                            ).removeClass('d-none');
+                            
+                            // Sınava başla butonunu devre dışı bırak
+                            $(`button[data-sinav-id="${currentSinavId}"]`).prop('disabled', true)
+                                .removeClass('btn-primary').addClass('btn-success')
+                                .html('<i class="fas fa-check-circle"></i> Tamamlandı');
+                        } else {
+                            $('#sinavSorulari').html(
+                                `<div class="alert alert-danger">${response.message || 'Sorular yüklenirken bir hata oluştu.'}</div>`
+                            ).removeClass('d-none');
+                        }
+                    }
+                },
+                error: function() {
+                    $('#sinavSorulari').html('<div class="alert alert-danger">Sunucu ile iletişim kurulurken bir hata oluştu.</div>');
+                    $('#sinavYukleniyor').addClass('d-none');
+                    $('#sinavSorulari').removeClass('d-none');
+                }
+            });
+        }
+        
+        // Global değişkenler
+        let currentSinavId = null;
+        let currentSinavSorulari = [];
+        
+        // Sınav sorularını ekrana render eden fonksiyon
+        function renderSinavSorulari(sorular) {
+            // Sorular containerını temizle
+            const $container = $('#sinavSorulari');
+            $container.empty();
+            
+            if (!sorular || sorular.length === 0) {
+                $container.html('<div class="alert alert-warning">Bu sınav için soru bulunamadı.</div>');
+                $('#sinavYukleniyor').addClass('d-none');
+                $container.removeClass('d-none');
+                return;
+            }
+            
+            // Soruları global değişkende sakla
+            currentSinavSorulari = sorular;
+            
+            // Form oluştur
+            const $form = $('<form id="sinavForm"></form>');
+            
+            // Soruları ekle
+            sorular.forEach((soru, index) => {
+                const $soruDiv = $('<div class="card mb-4 sinav-soru-card"></div>');
+                
+                // Soru başlığı
+                const $soruHeader = $('<div class="card-header" style="background-color: #f0e6f7;"></div>');
+                $soruHeader.append(`<h5 class="mb-0">Soru ${index + 1}</h5>`);
+                $soruDiv.append($soruHeader);
+                
+                // Soru içeriği
+                const $soruBody = $('<div class="card-body"></div>');
+                $soruBody.append(`<p class="card-text">${soru.icerik}</p>`);
+                
+                // Seçenekler
+                const $seceneklerDiv = $('<div class="mt-3"></div>');
+                
+                // Her seçenek için radio button oluştur
+                const secenekler = [
+                    { harf: 'A', deger: soru.secenek_a },
+                    { harf: 'B', deger: soru.secenek_b },
+                    { harf: 'C', deger: soru.secenek_c },
+                    { harf: 'D', deger: soru.secenek_d }
+                ];
+                
+                secenekler.forEach(secenek => {
+                    if (secenek.deger) {
+                        const $secenekDiv = $('<div class="form-check mb-2"></div>');
+                        const secenekId = `soru_${soru.sinav_soru_id}_secenek_${secenek.harf}`;
+                        
+                        $secenekDiv.append(`
+                            <input class="form-check-input" type="radio" name="soru_${soru.sinav_soru_id}" 
+                                id="${secenekId}" value="${secenek.harf}">
+                            <label class="form-check-label" for="${secenekId}">
+                                <strong>${secenek.harf})</strong> ${secenek.deger}
+                            </label>
+                        `);
+                        
+                        $seceneklerDiv.append($secenekDiv);
+                    }
+                });
+                
+                $soruBody.append($seceneklerDiv);
+                $soruDiv.append($soruBody);
+                $form.append($soruDiv);
+            });
+            
+            // Sınavı tamamla butonu
+            const $butonDiv = $('<div class="text-center mt-4"></div>');
+            $butonDiv.append('<button type="button" id="btnSinaviTamamla" class="btn btn-primary px-5" style="background: linear-gradient(135deg, #9b59b6, #6c35a7); border: none;">Sınavı Tamamla</button>');
+            $form.append($butonDiv);
+            
+            // Sonuç alanı
+            $form.append('<div id="sinavSonucAlani" class="mt-4 d-none"></div>');
+            
+            // Sınavı tamamla butonuna tıklama olayı ekle
+            setTimeout(() => {
+                $('#btnSinaviTamamla').click(function() {
+                    sinaviTamamla();
+                });
+            }, 500);
+            
+            // Formu container'a ekle
+            $container.append($form);
+            
+            // Yükleniyor göstergesini gizle ve soruları göster
+            $('#sinavYukleniyor').addClass('d-none');
+            $container.removeClass('d-none');
+        }
+        
+        // Sınavı tamamlama fonksiyonu
+        function sinaviTamamla() {
+            // Cevapları topla
+            const cevaplar = {};
+            let cevaplanmamisSoruVar = false;
+            
+            // Tüm soruları kontrol et
+            currentSinavSorulari.forEach(soru => {
+                const soruId = soru.sinav_soru_id;
+                const seciliCevap = $(`input[name="soru_${soruId}"]:checked`).val();
+                
+                if (seciliCevap) {
+                    cevaplar[soruId] = seciliCevap;
+                } else {
+                    cevaplanmamisSoruVar = true;
+                }
+            });
+            
+            // Cevaplanmamış soru varsa uyarı göster
+            if (cevaplanmamisSoruVar) {
+                alert('Lütfen tüm soruları cevaplayınız!');
+                return;
+            }
+            
+            // Cevapları kontrol etmek ve kaydetmek için API'ye gönder
+            $.ajax({
+                url: '/api/sinav-tamamla',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    sinavId: currentSinavId,
+                    cevaplar: cevaplar
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        // Sonuçları göster
+                        gosterSinavSonucu(response);
+                    } else {
+                        // Hata mesajı göster
+                        $('#sinavSonucAlani').html(
+                            `<div class="alert alert-danger">${response.message || 'Sınav tamamlanırken bir hata oluştu.'}</div>`
+                        ).removeClass('d-none');
+                    }
+                },
+                error: function() {
+                    $('#sinavSonucAlani').html(
+                        '<div class="alert alert-danger">Sunucu ile iletişim kurulurken bir hata oluştu.</div>'
+                    ).removeClass('d-none');
+                }
+            });
+        }
+        
+        // Sınav sonuçlarını gösteren fonksiyon
+        function gosterSinavSonucu(response) {
+            const $sonucAlani = $('#sinavSonucAlani');
+            $sonucAlani.empty();
+            
+            const dogruSayisi = response.dogruSayisi;
+            const toplamSoru = currentSinavSorulari.length;
+            const basarili = dogruSayisi === toplamSoru;
+            
+            // Sonuç mesajını oluştur
+            let sonucHTML = '';
+            
+            if (basarili) {
+                sonucHTML = `
+                    <div class="alert alert-success text-center">
+                        <i class="fas fa-check-circle fa-3x mb-3"></i>
+                        <h4>Tebrikler! Sınavı başarıyla geçtiniz.</h4>
+                        <p>Sertifikanızı Sertifikalarım bölümünde görebilirsiniz.</p>
+                    </div>
+                `;
+            } else {
+                sonucHTML = `
+                    <div class="alert alert-warning text-center">
+                        <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+                        <h4>${toplamSoru} sorudan ${dogruSayisi} tanesini doğru cevapladınız.</h4>
+                        <p>Sınavı geçmek için tüm soruları doğru cevaplamalısınız.</p>
+                        <button class="btn btn-outline-primary mt-3" onclick="sinavSorulariniGetir(currentSinavId)">
+                            <i class="fas fa-redo"></i> Tekrar Dene
+                        </button>
+                    </div>
+                `;
+            }
+            
+            // Sonuçları göster
+            $sonucAlani.html(sonucHTML).removeClass('d-none');
+            
+            // Sınavı tamamla butonunu gizle
+            $('#btnSinaviTamamla').hide();
+            
+            // Sayfayı sonuç alanına kaydır
+            $sonucAlani[0].scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

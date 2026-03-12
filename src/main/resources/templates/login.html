@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap - Eğitim Platformu</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-form-container">
+            <h2>Eğitim Platformuna Giriş Yap</h2>
+            
+            <!-- Başarı Mesajı -->
+            <div th:if="${param.success}" class="alert alert-success">
+                <p th:text="${successMessage ?: 'Giriş başarılı!'}"></p>
+            </div>
+            
+            <!-- Hata Mesajı -->
+            <div th:if="${param.error}" class="alert alert-error">
+                <p th:text="${errorMessage ?: 'Giriş sırasında bir hata oluştu!'}"></p>
+            </div>
+            
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label for="email">E-posta</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sifre">Şifre</label>
+                    <input type="password" id="sifre" name="sifre" required>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn-login">Giriş Yap</button>
+                    <a th:href="@{/}" class="btn-home">Ana Sayfaya Dön</a>
+                    <a th:href="@{/register}" class="btn-register-link">Hesabınız yok mu? Kayıt olun</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

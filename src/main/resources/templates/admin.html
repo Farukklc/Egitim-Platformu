@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Paneli - Eğitim Platformu</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="logo-text">Eğitim Platformu - Admin Paneli</div>
+        <nav class="nav">
+            <span class="welcome-message" th:text="'Hoşgeldiniz, ' + ${user.ad} + ' ' + ${user.soyad}"></span>
+            <a th:href="@{/logout}" class="logout-btn">Çıkış Yap</a>
+        </nav>
+    </header>
+    
+    <div class="admin-container">
+        <!-- Sol Menü -->        
+        <div class="sidebar">
+            <div class="sidebar-menu">
+                <ul>
+                    <li><h3>Rol Yönetimi</h3></li>
+                    <li><button id="ogrencilerBtn" class="menu-button active">Öğrenciler</button></li>
+                    <li><button id="egitmenlerBtn" class="menu-button">Eğitmenler</button></li>
+                    <li><h3>İçerik Yönetimi</h3></li>
+                    <li><button id="kategorilerBtn" class="menu-button">Kategoriler</button></li>
+                    <li><button id="derslerBtn" class="menu-button">Dersler</button></li>
+                    <li><button id="modullerBtn" class="menu-button">Modüller</button></li>
+                    <li><button id="videolarBtn" class="menu-button">Videolar</button></li>
+                    <li><h3>Log Yönetimi</h3></li>
+                    <li><button id="loglarBtn" class="menu-button">Loglar</button></li>
+                </ul>
+            </div>
+            
+
+        </div>
+        
+        <!-- Sağ İçerik Alanı -->
+        <div class="content-area">
+            <!-- Öğrenciler Paneli -->
+            <div id="ogrencilerPanel" class="panel active">
+                <div class="panel-header">
+                    <h2>Öğrenci Yönetimi</h2>
+                    <button id="yeniOgrenciBtn" class="add-button">Yeni Öğrenci Ekle</button>
+                </div>
+                
+                <!-- Öğrenci Ekleme Formu -->
+                <div id="ogrenciEkleForm" class="form-container" style="display: none;">
+                    <h3>Yeni Öğrenci Ekle</h3>
+                    <form id="newStudentForm" th:action="@{/admin/ogrenci/ekle}" method="post">
+                        <div class="form-group">
+                            <label for="ad">Ad:</label>
+                            <input type="text" id="ad" name="ad" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="soyad">Soyad:</label>
+                            <input type="text" id="soyad" name="soyad" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email:</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="sifre">Şifre:</label>
+                            <input type="password" id="sifre" name="sifre" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tcNo">TC Kimlik No:</label>
+                            <input type="text" id="tcNo" name="tcNo" pattern="[0-9]{11}" title="11 haneli TC kimlik numarası" required>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="save-button">Kaydet</button>
+                            <button type="button" id="iptalBtn" class="cancel-button">İptal</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Öğrenci Güncelleme Formu -->
+                <div id="ogrenciGuncelleForm" class="form-container" style="display: none;">
+                    <h3>Öğrenci Bilgilerini Güncelle</h3>
+                    <form id="updateStudentForm" th:action="@{/admin/ogrenci/guncelle}" method="post">
+                        <input type="hidden" id="updateUserId" name="userId">
+                        <div class="form-group">
+                            <label for="updateAd">Ad:</label>
+                            <input type="text" id="updateAd" name="ad" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateSoyad">Soyad:</label>
+                            <input type="text" id="updateSoyad" name="soyad" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateEmail">Email:</label>
+                            <input type="email" id="updateEmail" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateTcNo">TC Kimlik No:</label>
+                            <input type="text" id="updateTcNo" name="tcNo" pattern="[0-9]{11}" title="11 haneli TC kimlik numarası" required>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="save-button">Güncelle</button>
+                            <button type="button" id="guncelleIptalBtn" class="cancel-button">İptal</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Öğrenci Tablosu -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Ad</th>
+                                <th>Soyad</th>
+                                <th>Email</th>
+                                <th>Kayıt Tarihi</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ogrenci : ${ogrenciler}">
+                                <td th:text="${ogrenci.userId}"></td>
+                                <td th:text="${ogrenci.ad}"></td>
+                                <td th:text="${ogrenci.soyad}"></td>
+                                <td th:text="${ogrenci.email}"></td>
+                                <td th:text="${#temporals.format(ogrenci.kayitTarihi, 'dd/MM/yyyy')}"></td>
+                                <td class="action-buttons">
+                                    <button class="edit-button" th:data-id="${ogrenci.userId}" 
+                                            th:data-ad="${ogrenci.ad}" 
+                                            th:data-soyad="${ogrenci.soyad}" 
+                                            th:data-email="${ogrenci.email}" 
+                                            th:data-tcno="${ogrenci.encryptedTCNo}">Düzenle</button>
+                                    <button class="delete-button" th:data-id="${ogrenci.userId}">Sil</button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(ogrenciler)}">
+                                <td colspan="6">Kayıtlı öğrenci bulunamadı.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Eğitmenler Paneli -->
+            <div id="egitmenlerPanel" class="panel">
+                <div class="panel-header">
+                    <h2>Eğitmen Yönetimi</h2>
+                    <button id="yeniEgitmenBtn" class="add-button">Yeni Eğitmen Ekle</button>
+                </div>
+                
+                <!-- Eğitmen Ekleme Formu -->
+                <div id="egitmenEkleForm" class="form-container" style="display: none;">
+                    <h3>Yeni Eğitmen Ekle</h3>
+                    <form id="newInstructorForm" th:action="@{/admin/egitmen/ekle}" method="post">
+                        <div class="form-group">
+                            <label for="egitmenAd">Ad:</label>
+                            <input type="text" id="egitmenAd" name="ad" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="egitmenSoyad">Soyad:</label>
+                            <input type="text" id="egitmenSoyad" name="soyad" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="egitmenEmail">Email:</label>
+                            <input type="email" id="egitmenEmail" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="egitmenSifre">Şifre:</label>
+                            <input type="password" id="egitmenSifre" name="sifre" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="egitmenTcNo">TC Kimlik No:</label>
+                            <input type="text" id="egitmenTcNo" name="tcNo" pattern="[0-9]{11}" title="11 haneli TC kimlik numarası" required>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="save-button">Kaydet</button>
+                            <button type="button" id="egitmenIptalBtn" class="cancel-button">İptal</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Eğitmen Güncelleme Formu -->
+                <div id="egitmenGuncelleForm" class="form-container" style="display: none;">
+                    <h3>Eğitmen Bilgilerini Güncelle</h3>
+                    <form id="updateInstructorForm" th:action="@{/admin/egitmen/guncelle}" method="post">
+                        <input type="hidden" id="updateEgitmenId" name="userId">
+                        <div class="form-group">
+                            <label for="updateEgitmenAd">Ad:</label>
+                            <input type="text" id="updateEgitmenAd" name="ad" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateEgitmenSoyad">Soyad:</label>
+                            <input type="text" id="updateEgitmenSoyad" name="soyad" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateEgitmenEmail">Email:</label>
+                            <input type="email" id="updateEgitmenEmail" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateEgitmenTcNo">TC Kimlik No:</label>
+                            <input type="text" id="updateEgitmenTcNo" name="tcNo" pattern="[0-9]{11}" title="11 haneli TC kimlik numarası" required>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="save-button">Güncelle</button>
+                            <button type="button" id="egitmenGuncelleIptalBtn" class="cancel-button">İptal</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Eğitmen Tablosu -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Ad</th>
+                                <th>Soyad</th>
+                                <th>Email</th>
+                                <th>Kayıt Tarihi</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="egitmen : ${egitmenler}">
+                                <td th:text="${egitmen.userId}"></td>
+                                <td th:text="${egitmen.ad}"></td>
+                                <td th:text="${egitmen.soyad}"></td>
+                                <td th:text="${egitmen.email}"></td>
+                                <td th:text="${#temporals.format(egitmen.kayitTarihi, 'dd/MM/yyyy')}"></td>
+                                <td class="action-buttons">
+                                    <button class="edit-egitmen-button edit-button" th:data-id="${egitmen.userId}" 
+                                            th:data-ad="${egitmen.ad}" 
+                                            th:data-soyad="${egitmen.soyad}" 
+                                            th:data-email="${egitmen.email}" 
+                                            th:data-tcno="${egitmen.encryptedTCNo}">Düzenle</button>
+                                    <button class="delete-egitmen-button delete-button" th:data-id="${egitmen.userId}">Sil</button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(egitmenler)}">
+                                <td colspan="6">Kayıtlı eğitmen bulunamadı.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Kategoriler Paneli -->
+            <div id="kategorilerPanel" class="panel">
+                <div class="panel-header">
+                    <h2>Kategori Yönetimi</h2>
+                    <button id="yeniKategoriBtn" class="add-button">Yeni Kategori Ekle</button>
+                </div>
+                
+                <!-- Kategori Ekleme Formu -->
+                <div id="kategoriEkleForm" class="form-container" style="display: none;">
+                    <h3>Yeni Kategori Ekle</h3>
+                    <form id="newCategoryForm" th:action="@{/admin/kategori/ekle}" method="post">
+                        <div class="form-group">
+                            <label for="kategoriAdi">Kategori Adı:</label>
+                            <input type="text" id="kategoriAdi" name="kategoriAdi" required>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="save-button">Kaydet</button>
+                            <button type="button" id="kategoriIptalBtn" class="cancel-button">İptal</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Kategori Güncelleme Formu -->
+                <div id="kategoriGuncelleForm" class="form-container" style="display: none;">
+                    <h3>Kategori Bilgilerini Güncelle</h3>
+                    <form id="updateCategoryForm" th:action="@{/admin/kategori/guncelle}" method="post">
+                        <input type="hidden" id="updateKategoriId" name="kategoriId">
+                        <div class="form-group">
+                            <label for="updateKategoriAdi">Kategori Adı:</label>
+                            <input type="text" id="updateKategoriAdi" name="kategoriAdi" required>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="save-button">Güncelle</button>
+                            <button type="button" id="kategoriGuncelleIptalBtn" class="cancel-button">İptal</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Kategori Tablosu -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Kategori Adı</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="kategori : ${kategoriler}">
+                                <td th:text="${kategori.kategoriId}"></td>
+                                <td th:text="${kategori.kategoriAdi}"></td>
+                                <td class="action-buttons">
+                                    <button class="edit-kategori-button edit-button" th:data-id="${kategori.kategoriId}" 
+                                            th:data-ad="${kategori.kategoriAdi}">Düzenle</button>
+                                    <button class="delete-kategori-button delete-button" th:data-id="${kategori.kategoriId}">Sil</button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(kategoriler)}">
+                                <td colspan="3">Kayıtlı kategori bulunamadı.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Dersler Paneli -->
+            <div id="derslerPanel" class="panel">
+                <div class="panel-header">
+                    <h2>Ders Yönetimi</h2>
+                    <button id="yeniDersBtn" class="add-button">Yeni Ders Ekle</button>
+                </div>
+                
+                <!-- Ders Ekleme Formu -->
+                <div id="dersEkleForm" class="form-container" style="display: none;">
+                    <h3>Yeni Ders Ekle</h3>
+                    <form id="newCourseForm" th:action="@{/admin/ders/ekle}" method="post">
+                        <div class="form-group">
+                            <label for="dersAdi">Ders Adı:</label>
+                            <input type="text" id="dersAdi" name="dersAdi" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dersKategori">Kategori:</label>
+                            <select id="dersKategori" name="kategoriId" required>
+                                <option value="">Kategori Seçiniz</option>
+                                <option th:each="kategori : ${kategoriler}" th:value="${kategori.kategoriId}" 
+                                        th:text="${kategori.kategoriAdi}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="dersEgitmen">Eğitmen:</label>
+                            <select id="dersEgitmen" name="userId" required>
+                                <option value="">Eğitmen Seçiniz</option>
+                                <option th:each="egitmen : ${egitmenler}" th:value="${egitmen.userId}" 
+                                        th:text="${egitmen.ad + ' ' + egitmen.soyad}"></option>
+                            </select>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="save-button">Kaydet</button>
+                            <button type="button" id="dersIptalBtn" class="cancel-button">İptal</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Ders Güncelleme Formu -->
+                <div id="dersGuncelleForm" class="form-container" style="display: none;">
+                    <h3>Ders Bilgilerini Güncelle</h3>
+                    <form id="updateCourseForm" th:action="@{/admin/ders/guncelle}" method="post">
+                        <input type="hidden" id="updateDersId" name="dersId">
+                        <div class="form-group">
+                            <label for="updateDersAdi">Ders Adı:</label>
+                            <input type="text" id="updateDersAdi" name="dersAdi" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateDersKategori">Kategori:</label>
+                            <select id="updateDersKategori" name="kategoriId" required>
+                                <option value="">Kategori Seçiniz</option>
+                                <option th:each="kategori : ${kategoriler}" th:value="${kategori.kategoriId}" 
+                                        th:text="${kategori.kategoriAdi}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateDersEgitmen">Eğitmen:</label>
+                            <select id="updateDersEgitmen" name="userId" required>
+                                <option value="">Eğitmen Seçiniz</option>
+                                <option th:each="egitmen : ${egitmenler}" th:value="${egitmen.userId}" 
+                                        th:text="${egitmen.ad + ' ' + egitmen.soyad}"></option>
+                            </select>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="save-button">Güncelle</button>
+                            <button type="button" id="dersGuncelleIptalBtn" class="cancel-button">İptal</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Ders Tablosu -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Ders Adı</th>
+                                <th>Kategori</th>
+                                <th>Eğitmen</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ders : ${dersler}">
+                                <td th:text="${ders.dersId}"></td>
+                                <td th:text="${ders.dersAdi}"></td>
+                                <td th:text="${ders.kategori.kategoriAdi}"></td>
+                                <td th:text="${ders.user.ad + ' ' + ders.user.soyad}"></td>
+                                <td class="action-buttons">
+                                    <button class="edit-ders-button edit-button" th:data-id="${ders.dersId}" 
+                                            th:data-ad="${ders.dersAdi}" 
+                                            th:data-kategori-id="${ders.kategori.kategoriId}" 
+                                            th:data-user-id="${ders.user.userId}">Düzenle</button>
+                                    <button class="delete-ders-button delete-button" th:data-id="${ders.dersId}">Sil</button>
+                                    <button class="view-moduller-button" th:data-id="${ders.dersId}" 
+                                            th:data-ad="${ders.dersAdi}">Modülleri Görüntüle</button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(dersler)}">
+                                <td colspan="5">Kayıtlı ders bulunamadı.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Modüller Paneli -->
+            <div id="modullerPanel" class="panel">
+                <div class="panel-header">
+                    <h2>Modül Yönetimi</h2>
+                    <div id="selectedDersInfo" style="display: none;">
+                        <h3>Seçili Ders: <span id="selectedDersName"></span></h3>
+                    </div>
+                    <button id="yeniModulBtn" class="add-button">Yeni Modül Ekle</button>
+                </div>
+                
+                <!-- Modül Ekleme Formu -->
+                <div id="modulEkleForm" class="form-container" style="display: none;">
+                    <h3>Yeni Modül Ekle</h3>
+                    <form id="newModulForm" th:action="@{/admin/modul/ekle}" method="post">
+                        <div class="form-group">
+                            <label for="modulAdi">Modül Adı:</label>
+                            <input type="text" id="modulAdi" name="modulAdi" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="modulDersId">Ders:</label>
+                            <select id="modulDersId" name="dersId" required>
+                                <option value="">Ders Seçiniz</option>
+                                <option th:each="ders : ${dersler}" th:value="${ders.dersId}" th:text="${ders.dersAdi}"></option>
+                            </select>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="save-button">Kaydet</button>
+                            <button type="button" id="modulIptalBtn" class="cancel-button">İptal</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Modül Güncelleme Formu -->
+                <div id="modulGuncelleForm" class="form-container" style="display: none;">
+                    <h3>Modül Bilgilerini Güncelle</h3>
+                    <form id="updateModulForm" th:action="@{/admin/modul/guncelle}" method="post">
+                        <input type="hidden" id="updateModulId" name="modulId">
+                        <div class="form-group">
+                            <label for="updateModulAdi">Modül Adı:</label>
+                            <input type="text" id="updateModulAdi" name="modulAdi" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateModulDersId">Ders:</label>
+                            <select id="updateModulDersId" name="dersId" required>
+                                <option value="">Ders Seçiniz</option>
+                                <option th:each="ders : ${dersler}" th:value="${ders.dersId}" th:text="${ders.dersAdi}"></option>
+                            </select>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="save-button">Güncelle</button>
+                            <button type="button" id="modulGuncelleIptalBtn" class="cancel-button">İptal</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Modül Tablosu -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Modül Adı</th>
+                                <th>Ders</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modullerTableBody">
+                            <tr th:each="modul : ${moduller}">
+                                <td th:text="${modul.modulId}"></td>
+                                <td th:text="${modul.modulAdi}"></td>
+                                <td th:text="${modul.ders.dersAdi}"></td>
+                                <td class="action-buttons">
+                                    <button class="edit-modul-button edit-button" th:data-id="${modul.modulId}" 
+                                            th:data-ad="${modul.modulAdi}" 
+                                            th:data-ders-id="${modul.ders.dersId}">Düzenle</button>
+                                    <button class="delete-modul-button delete-button" th:data-id="${modul.modulId}">Sil</button>
+                                    <button class="view-videolar-button" th:data-id="${modul.modulId}" 
+                                            th:data-ad="${modul.modulAdi}" 
+                                            th:data-ders-id="${modul.ders.dersId}">Videoları Görüntüle</button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(moduller)}">
+                                <td colspan="4">Kayıtlı modül bulunamadı.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Videolar Paneli -->
+            <div id="videolarPanel" class="panel">
+                <div class="panel-header">
+                    <h2>Video Yönetimi</h2>
+                    <div id="selectedModulInfo" style="display: none;">
+                        <h3>Seçili Modül: <span id="selectedModulName"></span></h3>
+                    </div>
+                    <button id="yeniVideoBtn" class="add-button">Yeni Video Ekle</button>
+                </div>
+                
+                <!-- Video Ekleme Formu -->
+                <div id="videoEkleForm" class="form-container" style="display: none;">
+                    <h3>Yeni Video Ekle</h3>
+                    <form id="newVideoForm" th:action="@{/admin/video/ekle}" method="post">
+                        <div class="form-group">
+                            <label for="videoAdi">Video Adı:</label>
+                            <input type="text" id="videoAdi" name="videoAdi" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="videoUrl">Video URL:</label>
+                            <input type="url" id="videoUrl" name="videoUrl" required placeholder="https://www.youtube.com/watch?v=...">
+                        </div>
+                        <div class="form-group">
+                            <label for="videoDersId">Ders:</label>
+                            <select id="videoDersId" name="dersId" required>
+                                <option value="">Ders Seçiniz</option>
+                                <option th:each="ders : ${dersler}" th:value="${ders.dersId}" th:text="${ders.dersAdi}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="videoModulId">Modül:</label>
+                            <select id="videoModulId" name="modulId" required>
+                                <option value="">Modül Seçiniz</option>
+                            </select>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="save-button">Kaydet</button>
+                            <button type="button" id="videoIptalBtn" class="cancel-button">İptal</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Video Güncelleme Formu -->
+                <div id="videoGuncelleForm" class="form-container" style="display: none;">
+                    <h3>Video Bilgilerini Güncelle</h3>
+                    <form id="updateVideoForm" th:action="@{/admin/video/guncelle}" method="post">
+                        <input type="hidden" id="updateVideoId" name="videoId">
+                        <div class="form-group">
+                            <label for="updateVideoAdi">Video Adı:</label>
+                            <input type="text" id="updateVideoAdi" name="videoAdi" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateVideoUrl">Video URL:</label>
+                            <input type="url" id="updateVideoUrl" name="videoUrl" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateVideoDersId">Ders:</label>
+                            <select id="updateVideoDersId" name="dersId" required>
+                                <option value="">Ders Seçiniz</option>
+                                <option th:each="ders : ${dersler}" th:value="${ders.dersId}" th:text="${ders.dersAdi}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateVideoModulId">Modül:</label>
+                            <select id="updateVideoModulId" name="modulId" required>
+                                <option value="">Modül Seçiniz</option>
+                            </select>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="save-button">Güncelle</button>
+                            <button type="button" id="videoGuncelleIptalBtn" class="cancel-button">İptal</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Video Tablosu -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Video Adı</th>
+                                <th>URL</th>
+                                <th>Modül</th>
+                                <th>Ders</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody id="videolarTableBody">
+                            <tr th:each="video : ${videolar}">
+                                <td th:text="${video.videoId}"></td>
+                                <td th:text="${video.videoAdi}"></td>
+                                <td><a th:href="${video.videoUrl}" target="_blank" th:text="${video.videoUrl}"></a></td>
+                                <td th:text="${video.modul.modulAdi}"></td>
+                                <td th:text="${video.ders.dersAdi}"></td>
+                                <td class="action-buttons">
+                                    <button class="edit-video-button edit-button" th:data-id="${video.videoId}" 
+                                            th:data-ad="${video.videoAdi}" 
+                                            th:data-url="${video.videoUrl}" 
+                                            th:data-modul-id="${video.modul.modulId}" 
+                                            th:data-ders-id="${video.ders.dersId}">Düzenle</button>
+                                    <button class="delete-video-button delete-button" th:data-id="${video.videoId}">Sil</button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(videolar)}">
+                                <td colspan="6">Kayıtlı video bulunamadı.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Loglar Paneli -->
+            <div id="loglarPanel" class="panel">
+                <div class="panel-header">
+                    <h2>Log Yönetimi</h2>
+                    <button id="yeniLogBtn" class="add-button">Yeni Log Ekle</button>
+                </div>
+                
+                <!-- Log Ekleme Formu -->
+                <div id="logEkleForm" class="form-container" style="display: none;">
+                    <h3>Yeni Log Ekle</h3>
+                    <form id="newLogForm" th:action="@{/admin/log/ekle}" method="post">
+                        <div class="form-group">
+                            <label for="tabloAdi">Tablo Adı:</label>
+                            <input type="text" id="tabloAdi" name="tabloAdi" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="islemTuru">işlem Türü:</label>
+                            <select id="islemTuru" name="islemTuru" required>
+                                <option value="">işlem Türü Seçiniz</option>
+                                <option value="EKLEME">EKLEME</option>
+                                <option value="GÜNCELLEME">GÜNCELLEME</option>
+                                <option value="SİLME">SİLME</option>
+                                <option value="GÖRÜNTÜLEME">GÖRÜNTÜLEME</option>
+                                <option value="DİĞER">DİĞER</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="aciklama">Açıklama:</label>
+                            <textarea id="aciklama" name="aciklama" rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="userId">Kullanıcı:</label>
+                            <select id="userId" name="userId">
+                                <option value="">Kullanıcı Seçiniz (Opsiyonel)</option>
+                                <option th:each="user : ${users}" th:value="${user.userId}" th:text="${user.ad + ' ' + user.soyad}"></option>
+                            </select>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="save-button">Kaydet</button>
+                            <button type="button" id="logIptalBtn" class="cancel-button">İptal</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Log Güncelleme Formu -->
+                <div id="logGuncelleForm" class="form-container" style="display: none;">
+                    <h3>Log Bilgilerini Güncelle</h3>
+                    <form id="updateLogForm" th:action="@{/admin/log/guncelle}" method="post">
+                        <input type="hidden" id="updateLogId" name="logId">
+                        <div class="form-group">
+                            <label for="updateTabloAdi">Tablo Adı:</label>
+                            <input type="text" id="updateTabloAdi" name="tabloAdi" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateIslemTuru">işlem Türü:</label>
+                            <select id="updateIslemTuru" name="islemTuru" required>
+                                <option value="">işlem Türü Seçiniz</option>
+                                <option value="EKLEME">EKLEME</option>
+                                <option value="GÜNCELLEME">GÜNCELLEME</option>
+                                <option value="SİLME">SİLME</option>
+                                <option value="GÖRÜNTÜLEME">GÖRÜNTÜLEME</option>
+                                <option value="DİĞER">DİĞER</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateAciklama">Açıklama:</label>
+                            <textarea id="updateAciklama" name="aciklama" rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateUserId">Kullanıcı:</label>
+                            <select id="updateUserId" name="userId">
+                                <option value="">Kullanıcı Seçiniz (Opsiyonel)</option>
+                                <option th:each="user : ${users}" th:value="${user.userId}" th:text="${user.ad + ' ' + user.soyad}"></option>
+                            </select>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="save-button">Güncelle</button>
+                            <button type="button" id="logGuncelleIptalBtn" class="cancel-button">İptal</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Log Tablosu -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tablo Adı</th>
+                                <th>İşlem Türü</th>
+                                <th>Açıklama</th>
+                                <th>Kullanıcı</th>
+                                <th>Tarih</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="log : ${loglar}">
+                                <td th:text="${log.logId}"></td>
+                                <td th:text="${log.tabloAdi}"></td>
+                                <td th:text="${log.islemTuru}"></td>
+                                <td th:text="${log.aciklama}"></td>
+                                <td th:text="${log.user != null ? log.user.ad + ' ' + log.user.soyad : '-'}"></td>
+                                <td th:text="${#temporals.format(log.tarih, 'dd.MM.yyyy HH:mm:ss')}"></td>
+                                <td class="action-buttons">
+                                    <button class="edit-log-button edit-button" th:data-id="${log.logId}" 
+                                            th:data-tablo="${log.tabloAdi}" 
+                                            th:data-islem="${log.islemTuru}" 
+                                            th:data-aciklama="${log.aciklama}" 
+                                            th:data-user-id="${log.user != null ? log.user.userId : ''}">Düzenle</button>
+                                    <button class="delete-log-button delete-button" th:data-id="${log.logId}">Sil</button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(loglar)}">
+                                <td colspan="7">Kayıtlı log bulunamadı.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+    <script th:inline="javascript">
+        $(document).ready(function() {
+            // Menü butonları için olay dinleyicileri
+            $('.menu-button').click(function() {
+                $('.menu-button').removeClass('active');
+                $(this).addClass('active');
+                
+                // İlgili paneli göster
+                $('.panel').removeClass('active');
+                const panelId = $(this).attr('id').replace('Btn', 'Panel');
+                $('#' + panelId).addClass('active');
+            });
+            
+            // Öğrenci Yönetimi İşlemleri
+            
+            // Yeni Öğrenci Ekle butonu
+            $('#yeniOgrenciBtn').click(function() {
+                $('#ogrenciEkleForm').slideDown();
+                $('#ogrenciGuncelleForm').slideUp();
+            });
+            
+            // İptal butonları
+            $('#iptalBtn').click(function() {
+                $('#ogrenciEkleForm').slideUp();
+                $('#newStudentForm')[0].reset();
+            });
+            
+            $('#guncelleIptalBtn').click(function() {
+                $('#ogrenciGuncelleForm').slideUp();
+            });
+            
+            // Düzenle butonları
+            $('.edit-button').click(function() {
+                const userId = $(this).data('id');
+                const ad = $(this).data('ad');
+                const soyad = $(this).data('soyad');
+                const email = $(this).data('email');
+                const tcNo = $(this).data('tcno');
+                
+                $('#updateUserId').val(userId);
+                $('#updateAd').val(ad);
+                $('#updateSoyad').val(soyad);
+                $('#updateEmail').val(email);
+                $('#updateTcNo').val(tcNo);
+                
+                $('#ogrenciGuncelleForm').slideDown();
+                $('#ogrenciEkleForm').slideUp();
+            });
+            
+            // Sil butonları
+            $('.delete-button').click(function() {
+                if (confirm('Bu öğrenciyi silmek istediğinize emin misiniz?')) {
+                    const userId = $(this).data('id');
+                    window.location.href = '/admin/ogrenci/sil/' + userId;
+                }
+            });
+            
+            // Eğitmen Yönetimi İşlemleri
+            
+            // Yeni Eğitmen Ekle butonu
+            $('#yeniEgitmenBtn').click(function() {
+                $('#egitmenEkleForm').slideDown();
+                $('#egitmenGuncelleForm').slideUp();
+            });
+            
+            // İptal butonları
+            $('#egitmenIptalBtn').click(function() {
+                $('#egitmenEkleForm').slideUp();
+                $('#newInstructorForm')[0].reset();
+            });
+            
+            $('#egitmenGuncelleIptalBtn').click(function() {
+                $('#egitmenGuncelleForm').slideUp();
+            });
+            
+            // Düzenle butonları
+            $('.edit-egitmen-button').click(function() {
+                const userId = $(this).data('id');
+                const ad = $(this).data('ad');
+                const soyad = $(this).data('soyad');
+                const email = $(this).data('email');
+                const tcNo = $(this).data('tcno');
+                
+                $('#updateEgitmenId').val(userId);
+                $('#updateEgitmenAd').val(ad);
+                $('#updateEgitmenSoyad').val(soyad);
+                $('#updateEgitmenEmail').val(email);
+                $('#updateEgitmenTcNo').val(tcNo);
+                
+                $('#egitmenGuncelleForm').slideDown();
+                $('#egitmenEkleForm').slideUp();
+            });
+            
+            // Sil butonları
+            $('.delete-egitmen-button').click(function() {
+                if (confirm('Bu eğitmeni silmek istediğinize emin misiniz?')) {
+                    const userId = $(this).data('id');
+                    window.location.href = '/admin/egitmen/sil/' + userId;
+                }
+            });
+            
+            // Kategori Yönetimi İşlemleri
+            
+            // Yeni Kategori Ekle butonu
+            $('#yeniKategoriBtn').click(function() {
+                $('#kategoriEkleForm').slideDown();
+                $('#kategoriGuncelleForm').slideUp();
+            });
+            
+            // İptal butonları
+            $('#kategoriIptalBtn').click(function() {
+                $('#kategoriEkleForm').slideUp();
+                $('#newCategoryForm')[0].reset();
+            });
+            
+            $('#kategoriGuncelleIptalBtn').click(function() {
+                $('#kategoriGuncelleForm').slideUp();
+            });
+            
+            // Düzenle butonları
+            $('.edit-kategori-button').click(function() {
+                const kategoriId = $(this).data('id');
+                const kategoriAdi = $(this).data('ad');
+                
+                $('#updateKategoriId').val(kategoriId);
+                $('#updateKategoriAdi').val(kategoriAdi);
+                
+                $('#kategoriGuncelleForm').slideDown();
+                $('#kategoriEkleForm').slideUp();
+            });
+            
+            // Sil butonları
+            $('.delete-kategori-button').click(function() {
+                if (confirm('Bu kategoriyi silmek istediğinize emin misiniz?')) {
+                    const kategoriId = $(this).data('id');
+                    window.location.href = '/admin/kategori/sil/' + kategoriId;
+                }
+            });
+            
+            // Ders Yönetimi İşlemleri
+            
+            // Yeni Ders Ekle butonu
+            $('#yeniDersBtn').click(function() {
+                $('#dersEkleForm').slideDown();
+                $('#dersGuncelleForm').slideUp();
+            });
+            
+            // İptal butonları
+            $('#dersIptalBtn').click(function() {
+                $('#dersEkleForm').slideUp();
+                $('#newCourseForm')[0].reset();
+            });
+            
+            $('#dersGuncelleIptalBtn').click(function() {
+                $('#dersGuncelleForm').slideUp();
+            });
+            
+            // Düzenle butonları
+            $('.edit-ders-button').click(function() {
+                const dersId = $(this).data('id');
+                const dersAdi = $(this).data('ad');
+                const kategoriId = $(this).data('kategori-id');
+                const userId = $(this).data('user-id');
+                
+                $('#updateDersId').val(dersId);
+                $('#updateDersAdi').val(dersAdi);
+                $('#updateDersKategori').val(kategoriId);
+                $('#updateDersEgitmen').val(userId);
+                
+                $('#dersGuncelleForm').slideDown();
+                $('#dersEkleForm').slideUp();
+            });
+            
+            // Sil butonları
+            $('.delete-ders-button').click(function() {
+                if (confirm('Bu dersi silmek istediğinize emin misiniz?')) {
+                    const dersId = $(this).data('id');
+                    window.location.href = '/admin/ders/sil/' + dersId;
+                }
+            });
+            
+            // Modülleri Görüntüle butonu
+            $('.view-moduller-button').click(function() {
+                const dersId = $(this).data('id');
+                const dersAdi = $(this).data('ad');
+                
+                // Ders bilgisini göster
+                $('#selectedDersName').text(dersAdi);
+                $('#selectedDersInfo').show();
+                $('#modulDersId').val(dersId);
+                
+                // Modüller paneline geç
+                $('.menu-button').removeClass('active');
+                $('#modullerBtn').addClass('active');
+                $('.panel').removeClass('active');
+                $('#modullerPanel').addClass('active');
+                
+                // AJAX ile seçili derse ait modülleri getir
+                $.ajax({
+                    url: '/admin/moduller/ders/' + dersId,
+                    type: 'GET',
+                    success: function(response) {
+                        $('#modullerTableBody').html(response);
+                    },
+                    error: function(xhr, status, error) {
+                        alert('Modüller yüklenirken bir hata oluştu: ' + error);
+                    }
+                });
+            });
+            
+            // Modül Yönetimi İşlemleri
+            
+            // Yeni Modül Ekle butonu
+            $('#yeniModulBtn').click(function() {
+                $('#modulEkleForm').slideDown();
+                $('#modulGuncelleForm').slideUp();
+            });
+            
+            // İptal butonları
+            $('#modulIptalBtn').click(function() {
+                $('#modulEkleForm').slideUp();
+                $('#newModuleForm')[0].reset();
+            });
+            
+            $('#modulGuncelleIptalBtn').click(function() {
+                $('#modulGuncelleForm').slideUp();
+            });
+            
+            // Düzenle butonları
+            $(document).on('click', '.edit-modul-button', function() {
+                const modulId = $(this).data('id');
+                const modulAdi = $(this).data('ad');
+                const dersId = $(this).data('ders-id');
+                
+                $('#updateModulId').val(modulId);
+                $('#updateModulAdi').val(modulAdi);
+                $('#updateModulDersId').val(dersId);
+                
+                $('#modulGuncelleForm').slideDown();
+                $('#modulEkleForm').slideUp();
+            });
+            
+            // Sil butonları
+            $(document).on('click', '.delete-modul-button', function() {
+                if (confirm('Bu modülü silmek istediğinize emin misiniz?')) {
+                    const modulId = $(this).data('id');
+                    window.location.href = '/admin/modul/sil/' + modulId;
+                }
+            });
+            
+            // Videoları Görüntüle butonu
+            $('.view-videolar-button').click(function() {
+                const modulId = $(this).data('id');
+                const modulAdi = $(this).data('ad');
+                const dersId = $(this).data('ders-id');
+                
+                // Modül bilgisini göster
+                $('#selectedModulName').text(modulAdi);
+                $('#selectedModulInfo').show();
+                
+                // Videolar paneline geç
+                $('.menu-button').removeClass('active');
+                $('#videolarBtn').addClass('active');
+                $('.panel').removeClass('active');
+                $('#videolarPanel').addClass('active');
+                
+                // AJAX ile seçili modüle ait videoları getir
+                $.ajax({
+                    url: '/admin/videolar/modul/' + modulId,
+                    type: 'GET',
+                    success: function(response) {
+                        $('#videolarTableBody').html(response);
+                    },
+                    error: function(xhr, status, error) {
+                        alert('Videolar yüklenirken bir hata oluştu: ' + error);
+                    }
+                });
+            });
+            
+            // Video Yönetimi İşlemleri
+            
+            // Yeni Video Ekle butonu
+            $('#yeniVideoBtn').click(function() {
+                $('#videoEkleForm').slideDown();
+                $('#videoGuncelleForm').slideUp();
+            });
+            
+            // Ders seçildiğinde ilgili modülleri getir
+            $('#videoDersId').change(function() {
+                const dersId = $(this).val();
+                if (dersId) {
+                    $.ajax({
+                        url: '/admin/moduller/ders/select/' + dersId,
+                        type: 'GET',
+                        success: function(response) {
+                            $('#videoModulId').html(response);
+                        },
+                        error: function(xhr, status, error) {
+                            alert('Modüller yüklenirken bir hata oluştu: ' + error);
+                        }
+                    });
+                } else {
+                    $('#videoModulId').html('<option value="">Modül Seçiniz</option>');
+                }
+            });
+            
+            // Güncelleme formunda ders seçildiğinde ilgili modülleri getir
+            $('#updateVideoDersId').change(function() {
+                const dersId = $(this).val();
+                if (dersId) {
+                    $.ajax({
+                        url: '/admin/moduller/ders/select/' + dersId,
+                        type: 'GET',
+                        success: function(response) {
+                            $('#updateVideoModulId').html(response);
+                        },
+                        error: function(xhr, status, error) {
+                            alert('Modüller yüklenirken bir hata oluştu: ' + error);
+                        }
+                    });
+                } else {
+                    $('#updateVideoModulId').html('<option value="">Modül Seçiniz</option>');
+                }
+            });
+            
+            // İptal butonları
+            $('#videoIptalBtn').click(function() {
+                $('#videoEkleForm').slideUp();
+                $('#newVideoForm')[0].reset();
+            });
+            
+            $('#videoGuncelleIptalBtn').click(function() {
+                $('#videoGuncelleForm').slideUp();
+            });
+            
+            // Düzenle butonları
+            $(document).on('click', '.edit-video-button', function() {
+                const videoId = $(this).data('id');
+                const videoAdi = $(this).data('ad');
+                const videoUrl = $(this).data('url');
+                const modulId = $(this).data('modul-id');
+                const dersId = $(this).data('ders-id');
+                
+                $('#updateVideoId').val(videoId);
+                $('#updateVideoAdi').val(videoAdi);
+                $('#updateVideoUrl').val(videoUrl);
+                
+                // Önce ders seç
+                $('#updateVideoDersId').val(dersId);
+                
+                // Derse ait modülleri getir ve seçili modülü işaretle
+                $.ajax({
+                    url: '/admin/moduller/ders/select/' + dersId,
+                    type: 'GET',
+                    success: function(response) {
+                        $('#updateVideoModulId').html(response);
+                        $('#updateVideoModulId').val(modulId);
+                    },
+                    error: function(xhr, status, error) {
+                        alert('Modüller yüklenirken bir hata oluştu: ' + error);
+                    }
+                });
+                
+                $('#videoGuncelleForm').slideDown();
+                $('#videoEkleForm').slideUp();
+            });
+            
+            // Sil butonları
+            $(document).on('click', '.delete-video-button', function() {
+                if (confirm('Bu videoyu silmek istediğinize emin misiniz?')) {
+                    const videoId = $(this).data('id');
+                    window.location.href = '/admin/video/sil/' + videoId;
+                }
+            });
+            
+            // Log Yönetimi İşlemleri
+            
+            // Yeni Log Ekle butonu
+            $('#yeniLogBtn').click(function() {
+                $('#logEkleForm').slideDown();
+                $('#logGuncelleForm').slideUp();
+            });
+            
+            // İptal butonları
+            $('#logIptalBtn').click(function() {
+                $('#logEkleForm').slideUp();
+                $('#newLogForm')[0].reset();
+            });
+            
+            $('#logGuncelleIptalBtn').click(function() {
+                $('#logGuncelleForm').slideUp();
+            });
+            
+            // Düzenle butonları
+            $(document).on('click', '.edit-log-button', function() {
+                const logId = $(this).data('id');
+                const tabloAdi = $(this).data('tablo');
+                const islemTuru = $(this).data('islem');
+                const aciklama = $(this).data('aciklama');
+                const userId = $(this).data('user-id');
+                
+                $('#updateLogId').val(logId);
+                $('#updateTabloAdi').val(tabloAdi);
+                $('#updateIslemTuru').val(islemTuru);
+                $('#updateAciklama').val(aciklama);
+                $('#updateUserId').val(userId);
+                
+                $('#logGuncelleForm').slideDown();
+                $('#logEkleForm').slideUp();
+            });
+            
+            // Sil butonları
+            $(document).on('click', '.delete-log-button', function() {
+                if (confirm('Bu log kaydını silmek istediğinize emin misiniz?')) {
+                    const logId = $(this).data('id');
+                    window.location.href = '/admin/log/sil/' + logId;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+/* Main CSS for Eğitim Platformu */
+
+:root {
+    --primary-color: #5E35B1; /* Koyu mor ana renk */
+    --background-color: #F5F5DC; /* Bej arka plan */
+    --text-color: #4A148C; /* Koyu mor metin */
+    --accent-color: #B39DDB; /* Açık lila vurgu */
+    --light-color: #FFFFFF; /* Beyaz */
+    --shadow-color: rgba(94, 53, 177, 0.2); /* Mor gölge */
+}
+
+body {
+    background-color: var(--background-color);
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    padding: 0;
+    color: var(--text-color);
+}
+
+/* Header Styles */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 5%;
+    background-color: var(--primary-color);
+    box-shadow: 0 3px 8px var(--shadow-color);
+    color: var(--light-color);
+}
+
+.logo-text {
+    font-size: 1.8em;
+    font-weight: bold;
+    color: var(--light-color);
+}
+
+.nav {
+    display: flex;
+    gap: 20px;
+}
+
+.login-btn, .register-btn {
+    display: inline-block;
+    padding: 10px 25px;
+    background-color: var(--light-color);
+    color: var(--primary-color);
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 1.1em;
+    transition: all 0.3s ease;
+}
+
+.login-btn:hover, .register-btn:hover {
+    background-color: #f0f0f0;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px var(--shadow-color);
+    color: var(--accent-color);
+}
+
+.container {
+    width: 80%;
+    margin: 0 auto;
+    padding: 50px 0;
+    text-align: center;
+}
+
+.content-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.logo-image {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: fill;
+    background-color: white;
+    padding: 0;
+    margin-right: 20px;
+    border: 3px solid var(--primary-color);
+    box-shadow: 0 3px 6px var(--shadow-color);
+    transition: transform 0.3s ease;
+}
+
+.logo-image:hover {
+    transform: scale(1.1);
+}
+
+h1 {
+    font-size: 2.5em;
+    margin-bottom: 20px;
+    color: var(--primary-color);
+}
+
+p {
+    font-size: 1.2em;
+    line-height: 1.6;
+}
+
+/* Ana sayfa resmi için stiller */
+.hero-image-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 30px;
+    position: relative;
+}
+
+.hero-image {
+    display: flex;
+    justify-content: center;
+    flex: 2;
+    z-index: 1;
+}
+
+.side-image-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 0;
+}
+
+.side-image {
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 3px 8px var(--shadow-color);
+    border: 3px solid var(--primary-color);
+    transition: transform 0.3s ease;
+}
+
+.side-image-container.left {
+    margin-right: -20px;
+    margin-left: -80px;
+}
+
+.side-image-container.right {
+    margin-left: -20px;
+    margin-right: -80px;
+}
+
+.side-image:hover {
+    transform: scale(1.05);
+}
+
+.main-image {
+    width: 100%;
+    height: 380px;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px var(--shadow-color);
+    transition: transform 0.3s ease;
+}
+
+.main-image:hover {
+    transform: scale(1.02);
+}
+
+/* Footer Styles */
+.footer {
+    background-color: var(--primary-color);
+    color: var(--light-color);
+    text-align: center;
+    padding: 20px 0;
+    margin-top: 50px;
+    box-shadow: 0 -3px 8px var(--shadow-color);
+}
+
+.footer-content {
+    font-size: 1.1em;
+    letter-spacing: 0.5px;
+}

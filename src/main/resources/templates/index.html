@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Eğitim Platformu</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="header">
+        <div class="logo-text">Eğitim Platformu</div>
+        <nav class="nav">
+            <a th:href="@{/login}" class="login-btn">Giriş Yap</a>
+            <a th:href="@{/register}" class="register-btn">Kayıt Ol</a>
+        </nav>
+    </header>
+    
+    <div class="container">
+        <div class="content-header">
+            <img th:src="@{/css/logo.png}" alt="Logo" class="logo-image">
+            <h1 th:text="${message}">Eğitim Platformuna Hoş Geldiniz</h1>
+        </div>
+        <div class="hero-image-container">
+            <div class="side-image-container left">
+                <img th:src="@{/css/sol.png}" alt="Sol Görsel" class="side-image">
+            </div>
+            <div class="hero-image">
+                <img th:src="@{/css/anasayfa.png}" alt="Eğitim Platformu Ana Sayfa" class="main-image">
+            </div>
+            <div class="side-image-container right">
+                <img th:src="@{/css/sağ.png}" alt="Sağ Görsel" class="side-image">
+            </div>
+        </div>
+    </div>
+    
+    <footer class="footer">
+        <div class="footer-content">
+            &copy; 2025 Eğitim Platformu. Tüm hakları saklıdır.
+        </div>
+    </footer>
+</body>
+</html>
